@@ -3,7 +3,7 @@
   "name": "io.github.phuryn/staygreen",
   "title": "Staygreen",
   "description": "Uptime monitoring and status pages for the apps you build: status, incidents, setup.",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "websiteUrl": "https://staygreen.io",
   "repository": {
     "url": "https://github.com/phuryn/staygreen",

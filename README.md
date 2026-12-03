@@ -4,9 +4,19 @@ Uptime monitoring and status pages for the apps you build: checks from more than
 
 ![Staygreen's dashboard: every monitor of an app with its state, latest checks and response time, and the locations they run from](docs/images/dashboard-overview.webp)
 
-This repository holds Staygreen's source under the [Functional Source License, Version 1.1, MIT Future License (FSL-1.1-MIT)](LICENSE): the dashboard, the probes, the status edge, the Workers, the widget and the agent API, with the `staygreen` command-line package in `packages/staygreen/`. You may use, change and redistribute it for any purpose except offering a competing commercial product or service, and each version becomes MIT two years after it is published. It is also Staygreen's public issue tracker.
+This repository holds Staygreen's source under the [Functional Source License, Version 1.1, MIT Future License (FSL-1.1-MIT)](LICENSE), a [Fair Source](https://fair.io) license: the dashboard, the probes, the status edge, the Workers, the widget and the agent API, with the `staygreen` command-line package in `packages/staygreen/`. You may use, change and redistribute it for any purpose except offering a competing commercial product or service, and each version becomes MIT two years after it is published. It is also Staygreen's public issue tracker.
 
 It is a reviewed, one-way copy of the private working repository, refreshed after each release. Staygreen is not accepting pull requests or outside contributions at the moment; issues are welcome through the templates, and security problems go to [private vulnerability reporting](https://github.com/phuryn/staygreen/security/advisories/new).
+
+## What it checks
+
+- **Websites and APIs:** the status code, and assertions on what the response says, such as a field in a JSON health route, so a 200 with an error inside counts as down.
+- **Cron jobs and workers:** a heartbeat URL each job pings. A missed, failed or stuck run alerts.
+- **Stripe webhooks:** failed and pending deliveries and disabled endpoints, read with a restricted key.
+- **Supabase:** whether the project answers, optionally with a real database read, and an alert with the restore link if it pauses.
+- **SSL certificates and domain registrations** before they expire, **DNS** records that stop matching what you expect, and **TCP** ports.
+
+A failed check is confirmed from a second location before an incident opens: Toronto and San Francisco, plus Frankfurt on Builder. Alerts go by email, Telegram, Slack, Discord or a signed webhook and carry the evidence: the request, what came back and a masked snippet of the response. Each app gets a public status page, on your own domain if you want, with a README badge and a banner inside your app while something is wrong.
 
 ## Connect an agent (MCP)
 
