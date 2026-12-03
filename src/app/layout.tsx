@@ -7,6 +7,8 @@ import { metadataBase } from "@/lib/public-metadata";
 import { selfHostedPlanEnabled } from "@/lib/self-hosted-plan";
 import { SelfHostedPlanProvider } from "@/components/SelfHostedPlan";
 import { clerkAppearance } from "@/lib/clerk-appearance";
+import { clarityProjectId } from "@/lib/clarity";
+import { Clarity } from "@/components/Clarity";
 import "@fontsource-variable/jetbrains-mono";
 import "../../design/tokens.css";
 import "../../design/kit.css";
@@ -78,7 +80,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       afterSignOutUrl="/"
     >
       <html lang="en" data-theme={dataTheme} className={switzer.variable}>
-        <body><SelfHostedPlanProvider enabled={selfHostedPlanEnabled()}>{children}</SelfHostedPlanProvider></body>
+        {/* Clarity records no text under this attribute: the dashboard, Clerk's forms and their
+            pop-ups (portalled into the body) included. Only the home and pricing pages unmask their
+            own copy (`src/lib/clarity.ts`). Without a project id the attribute does nothing. */}
+        <body data-clarity-mask="True">
+          <SelfHostedPlanProvider enabled={selfHostedPlanEnabled()}>{children}</SelfHostedPlanProvider>
+          <Clarity projectId={clarityProjectId()} />
+        </body>
       </html>
     </ClerkProvider>
   );

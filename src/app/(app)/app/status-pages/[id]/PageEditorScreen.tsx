@@ -17,6 +17,7 @@ import { StatusPageView } from "@/components/status/StatusPageView";
 import { viewFromSim } from "@/lib/public-page";
 import { isHex, nearStatus } from "@/components/status/data";
 import { Copy } from "@/components/Copy";
+import { OpenOutside } from "@/components/OpenOutside";
 import { pageHost, pageUrl } from "@/lib/derive";
 import { holds } from "@/lib/plans";
 import { pageDraftErrors, RESERVED_SLUGS, type PageDraft } from "@/lib/page-input";
@@ -69,7 +70,7 @@ function PageEditor({ s, id }: { s: Workspace; id: string }) {
   if (!s.can["pages:manage"]) {
     return (
       <>
-        <PageHead title={page.name} back={{ href: "/app/status-pages", label: "Status pages" }} />
+        <PageHead doc="Status page" title={page.name} back={{ href: "/app/status-pages", label: "Status pages" }} />
         <div className="empty"><strong>Editing status pages isn&apos;t part of your role in this workspace.</strong></div>
       </>
     );
@@ -153,12 +154,12 @@ function Editor({ s, page }: { s: Workspace; page: StatusPage }) {
     <>
       <PageHead
         back={{ href: "/app/status-pages", label: "Status pages" }}
-        doc={saved.name || "Status page"}
+        doc="Status page"
         title={saved.name || "Untitled page"}
         sub={<>The public page for {app?.name} at <span className="addr">{pageHost(live)}</span> <Copy text={pageUrl(live)} label="Copy address" icon /></>}
         actions={
           <>
-            <Link href={`/s/${saved.slug}`} className="btn" target="_blank">View public page</Link>
+            <OpenOutside href={`/s/${saved.slug}`} className="btn">View public page</OpenOutside>
             <button type="button" className="btn btn-quiet btn-icon" aria-label="Delete status page" onClick={() => del.current?.showModal()}><Trash2 aria-hidden="true" /></button>
           </>
         }

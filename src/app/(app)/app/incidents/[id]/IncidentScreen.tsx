@@ -6,6 +6,7 @@ import { Bot, Check, ExternalLink, X } from "lucide-react";
 import { Loading, PageHead } from "@/components/Shell";
 import { StateBadge } from "@/components/State";
 import { Copy } from "@/components/Copy";
+import { OpenOutside } from "@/components/OpenOutside";
 import { pageHost } from "@/lib/derive";
 import { isBuilt } from "@/lib/launch";
 import { agentBrief } from "@/lib/agent";
@@ -48,6 +49,7 @@ function IncidentDetail({ s, id }: { s: Workspace; id: string }) {
       <PageHead
         back={{ href: "/app/incidents", label: "Incidents" }}
         title={i.title}
+        doc="Incident"
         sub={
           <span className="cluster">
             {app && <span>{app.name}</span>}
@@ -119,7 +121,7 @@ function IncidentDetail({ s, id }: { s: Workspace; id: string }) {
                         ? `${published.length} update${published.length > 1 ? "s are" : " is"} on ${pageHost(page)}.`
                         : `Nothing about this is on ${pageHost(page)} yet. Its component shows its state either way.`}
                   </p>
-                  <Link href={`/s/${page.slug}`} className="link row" target="_blank">View the status page<ExternalLink width={14} aria-hidden="true" /></Link>
+                  <OpenOutside href={`/s/${page.slug}`} className="link row">View the status page<ExternalLink width={14} aria-hidden="true" /></OpenOutside>
                 </>
               ) : (
                 <p className="t-2">{app?.name ?? "This app"} has no status page. <Link href="/app/status-pages" className="link">Make one</Link> to tell people what&apos;s happening.</p>

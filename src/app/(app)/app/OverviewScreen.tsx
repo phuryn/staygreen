@@ -8,6 +8,7 @@ import { Loading, PageHead } from "@/components/Shell";
 import { MonitorTable } from "@/components/MonitorTable";
 import { StateBadge, StateIcon } from "@/components/State";
 import { Copy } from "@/components/Copy";
+import { OpenOutside } from "@/components/OpenOutside";
 import { UptimeBars } from "@/components/charts";
 import { AddApp } from "@/components/AddApp";
 import { AppLogo } from "@/components/AppLogo";
@@ -214,7 +215,7 @@ function Overview({ workspace, add }: { workspace: Workspace; add: boolean }) {
                   </h2>
                   <span className="t-meta">
                     {a.url && <>{a.url.replace(/^https?:\/\//, "")}. </>}
-                    {page ? <>Status page at <Link className="link" href={`/s/${page.slug}`}>{pageHost(page)}</Link>.</> : "No status page yet."}
+                    {page ? <>Status page at <OpenOutside className="link" href={`/s/${page.slug}`}>{pageHost(page)}</OpenOutside>.</> : "No status page yet."}
                   </span>
                 </div>
                 {(s.can["monitors:write"] || canDeleteApps(workspace)) && (

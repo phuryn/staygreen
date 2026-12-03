@@ -75,6 +75,8 @@
 /* The value wraps anywhere and its copy button stays beside it, however long the target. */
 .pe-dns-val { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
 .pe-dns-val > .code { min-width: 0; }
+/* The live custom domain, opened from a button (`OpenOutside`): inline code, underlined like a link. */
+.pe-domain-open { border: 0; color: inherit; cursor: pointer; text-align: start; text-decoration: underline; text-decoration-thickness: var(--hair); text-underline-offset: 0.2em; }
 .pe-dns-val > .btn { flex: none; }
 .steps .step > .stack-sm { min-width: 0; padding-top: 2px; }
 .step-n svg { width: 14px; height: 14px; }

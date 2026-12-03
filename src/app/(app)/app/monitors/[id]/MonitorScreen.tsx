@@ -8,6 +8,7 @@ import { Loading, PageHead } from "@/components/Shell";
 import { StateBadge, StateIcon } from "@/components/State";
 import { ResponseChart, UptimeBars, padDays } from "@/components/charts";
 import { Copy } from "@/components/Copy";
+import { OpenOutside } from "@/components/OpenOutside";
 import { DeleteDialog } from "@/components/DeleteDialog";
 import { Flag } from "@/components/Flag";
 import { BuilderTag, SoonTag } from "@/components/Tags";
@@ -65,7 +66,7 @@ function MonitorDetail({ s, id, pingUrl, history, latest }: { s: Workspace; id: 
     <>
       <PageHead
         back={{ href: "/app/monitors", label: "Monitors" }}
-        doc={m.name}
+        doc="Monitor"
         title={
           <span className="row" style={{ gap: "var(--s-3)" }}>
             <TypeIcon type={m.type} size={24} />
@@ -411,7 +412,7 @@ function Config({ s, m }: { s: Workspace; m: Monitor }) {
     rows.push(["Every", every]);
     rows.push(["Key", m.hasServiceKey ? "Stored encrypted" : "Missing; edit to add it"]);
     if ("projectUrl" in m.serviceConfig) {
-      rows.push(["Project", <a key="project" className="link" href={`https://supabase.com/dashboard/project/${hostOf(m.target).split(".")[0]}`} target="_blank" rel="noreferrer">Open project dashboard</a>]);
+      rows.push(["Project", <OpenOutside key="project" className="link" href={`https://supabase.com/dashboard/project/${hostOf(m.target).split(".")[0]}`}>Open project dashboard</OpenOutside>]);
       rows.push(["Database read", m.serviceConfig.databaseRead || "Not set. Auth and Storage checks do not keep a Free project awake."]);
     } else {
       rows.push(["Endpoint status", m.serviceConfig.endpoints.join(", ")]);

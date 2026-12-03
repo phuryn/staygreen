@@ -19,6 +19,7 @@
     "probe:bench": "npm run probe:build && node probe/dist/bench.js",
     "e2e": "playwright test -c playwright.config.ts",
     "e2e:auth": "playwright test -c playwright.auth.config.ts",
+    "clarity:check": "playwright test -c playwright.clarity.config.ts",
     "gate": "npm run typecheck && npm test && npm run e2e && npm run e2e:auth"
   },
   "dependencies": {

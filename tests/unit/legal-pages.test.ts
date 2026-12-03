@@ -15,6 +15,7 @@ import { MAX_BODY_BYTES, MAX_REDIRECTS } from "@/checks/http";
 import { SNIPPET_BYTES } from "@/checks/mask";
 import { fail, USER_AGENT } from "@/checks/types";
 import { builderOnlyLocations, checkedFromNow, every, list, locationsNow } from "@/components/landing/plan-copy";
+import { mayRecord } from "@/lib/clarity";
 import { built, type LaunchArea } from "@/lib/launch";
 import { ADDRESS_LINE, COMPANY, DPA, FAILED_CHECKS_KEPT, REFUND_IF_CLOSED } from "@/lib/legal";
 import { DNS_INTERVAL_SEC, METHODS, RESERVED_HEADERS, SSL_INTERVAL_SEC } from "@/lib/monitor-input";
@@ -53,8 +54,11 @@ const text = (html: string) =>
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ");
 
-function render(page: () => ReactNode, email: string) {
+/** Renders with a contact address and, when given, a Clarity project id. The id is set
+    explicitly either way, so a developer's `.env` can't decide what the policy is held to. */
+function render(page: () => ReactNode, email: string, clarityId = "") {
   vi.stubEnv("NEXT_PUBLIC_LEGAL_CONTACT_EMAIL", email);
+  vi.stubEnv("NEXT_PUBLIC_CLARITY_PROJECT_ID", clarityId);
   return renderToStaticMarkup(createElement(page));
 }
 
@@ -304,11 +308,23 @@ describe("the privacy policy", () => {
     expect(t).toContain("DNS answers aren't masked.");
   });
 
+  // `privateView` sends a signed-out reader to sign-in and checks workspace access; the badge reads
+  // only the public view, so a members-only page has none.
+  it("says a members-only page needs its workspace's sign-in and has no badge, and a public one needs no account", () => {
+    expect(read("src/lib/status-access.ts")).toMatch(/if \(!caller\) redirect\(`\/sign-in\?redirect_url=/);
+    expect(read("src/app/(status)/s/[slug]/badge.svg/route.ts")).toMatch(/const view = await loadPublicView\(/);
+    expect(t).toContain("A status page is public unless its builder made it members-only, when only signed-in members of the builder's workspace can open it and it has no badge.");
+    expect(t).toContain("a public page needs no account (a members-only one asks you to sign in first, like the dashboard)");
+    expect(t).not.toContain("you need no account");
+  });
+
   // The public view is an allowlist (`public-page.ts`): these keys reach a visitor and no others.
   // The one address on it is the homepage, which a new page takes from its app.
   it("says what a status page shows: the homepage link a new page takes from its app, and no monitor's settings", () => {
     expect(read("src/app/(app)/app/actions.ts")).toMatch(/p_homepage: app\.url,/);
-    expect(read("src/components/status/StatusPageView.tsx")).toContain("href={page.homepage}");
+    // The public page links its homepage; only the dashboard editor's embedded preview points at "#".
+    expect(read("src/components/status/StatusPageView.tsx")).toContain('const out = (href: string) => (embedded ? "#" : href);');
+    expect(read("src/components/status/StatusPageView.tsx")).toContain("href={out(page.homepage)}");
     expect(Object.keys(snapshotDto.shape.page.shape).sort()).toEqual(["accent", "demo", "faviconUrl", "historyDays", "homepage", "logoText", "logoUrl", "name", "noindex", "poweredBy", "slug", "theme"]);
     expect(Object.keys(snapshotDto.shape.components.element.shape).sort()).toEqual(["daily", "inApp", "key", "name", "states"]);
     expect(Object.keys(snapshotDto.shape.incidents.element.shape).sort()).toEqual(["components", "id", "notes", "openedAt", "resolvedAt", "severity", "title"]);
@@ -372,9 +388,10 @@ describe("the privacy policy", () => {
     expect(postmark).toContain('TrackLinks: "None"');
   });
 
-  // A third party reached from the code is a processor the policy must name: Postmark and Telegram
-  // carry alerts (stage 2.3); Staygreen loads no analytics.
+  // A third party reached from the code is one the policy must name: Postmark and Telegram carry
+  // alerts (stage 2.3), and Clarity loads once a project id is set, so the policy is read with one.
   it("names every third party the code talks to", () => {
+    const t = text(render(PrivacyPage, "", "abc123xyz"));
     const files: string[] = [];
     const walk = (dir: string) => {
       for (const name of readdirSync(join(ROOT, dir))) {
@@ -401,7 +418,45 @@ describe("the privacy policy", () => {
       const using = sources.filter(f => uses.test(f.text)).map(f => f.path);
       if (using.length) expect(t, `${using.join(", ")} reach ${name}; name it in /legal/privacy`).toContain(name);
     }
-    expect(t).toContain("Staygreen runs no analytics");
+  });
+
+  // Clarity loads only with a project id (`src/lib/clarity.ts`), so the policy names it only then:
+  // no deploy names a tool it doesn't load, and none loads one it doesn't name.
+  it("says no analytics runs while no Clarity project id is set", () => {
+    const off = text(render(PrivacyPage, ""));
+    expect(off).toContain("Staygreen runs no analytics: no script that records how its pages are used is loaded.");
+    expect(off).not.toMatch(/Clarity|Microsoft/);
+  });
+
+  it("describes Clarity, cookieless and masked, once a project id is set", () => {
+    const on = text(render(PrivacyPage, "", "abc123xyz"));
+    expect(on).not.toContain("Staygreen runs no analytics");
+    expect(on).toContain("Staygreen's own pages load Microsoft Clarity, without cookies.");
+    // Both halves of cookieless, as `src/lib/clarity.ts` and the Clarity project hold them.
+    expect(on).toContain("The Clarity project has cookies switched off");
+    expect(on).toContain("analytics and advertising storage are both denied, so it sets no cookie and stores nothing in your browser");
+    // The masking the root layout applies, and the two pages that lift it (`ClarityCopy`).
+    expect(on).toContain("except the home and pricing pages");
+    expect(on).toContain("It never starts on a status page, on the pages our emails link to for confirming or unsubscribing an alert address, whose address is their key");
+    // An alert's incident link is a dashboard page (`linksFor`), so the promise is no wider than those two (round s53-4).
+    expect(on).toContain("An alert email's link to an incident opens it in the dashboard: if you're signed in already, Clarity records it like any other dashboard page; if not, you sign in first, and Clarity doesn't start on that visit.");
+    // The sign-in a signed-out reader is sent to carries its way back, which keeps the tag off (`mayRecord`).
+    expect(mayRecord("https://staygreen.io/sign-in?redirect_url=%2Fapp%2Fincidents%2F1", "")).toBe(false);
+    expect(read("src/lib/alerts/compose.ts")).toMatch(/incidentUrl: `\$\{base\}\/app\/incidents\/\$\{incidentId\}`/);
+    // `mayRecord`'s referrer rule, the full loads into status pages, and the plans' own mask.
+    expect(on).toContain("or when the site you came from sent its full address rather than only its name");
+    expect(on).toContain("A link from our pages to a status page opens it afresh, so Clarity doesn't follow you there.");
+    expect(on).toContain("only the name of another site, such as google.com, or the Staygreen page you were on");
+    expect(on).toContain("On the pricing page the plans stay masked too");
+    // Clarity sends the title unmasked; `PageHead` keeps a dashboard tab's title fixed (`clarity.test.ts`).
+    expect(on).toContain("The page's address, its title, which in the dashboard names the screen and never what is on it, and where you came from");
+    // Microsoft is a controller, not one of the processors the list above it covers.
+    expect(on).toContain("as a controller under its own privacy statement, not as our processor");
+    expect(on).toContain("Microsoft, which runs Clarity, is not our processor");
+    expect(on).toContain("Microsoft keeps replays for 30 days, and the heatmaps and counts made from them for 9 months");
+    expect(on).toContain("Legal basis: our legitimate interest (Art. 6(1)(f) GDPR) in knowing how people find and use Staygreen");
+    // Still no cookie that needs a banner.
+    expect(on).toContain("Staygreen uses essential cookies only.");
   });
 });
 

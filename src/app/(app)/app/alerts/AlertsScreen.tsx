@@ -8,6 +8,7 @@ import { Loading, PageHead } from "@/components/Shell";
 import { BuilderTag, SoonTag } from "@/components/Tags";
 import { StateBadge } from "@/components/State";
 import { Copy } from "@/components/Copy";
+import { OpenOutside } from "@/components/OpenOutside";
 import { Modal, ModalBody, ModalFoot } from "@/components/ui";
 import { ChannelIcon } from "@/components/alerts/ChannelIcon";
 import { composeOpened, composeResolved, linksFor, type Message } from "@/lib/alerts/compose";
@@ -454,7 +455,7 @@ function ConnectTelegram({ open, onClose }: { open: boolean; onClose: () => void
                 <strong>Open this link where you want alerts, and press Start</strong>
                 <span className="hint">It works once, within {link.expiresInMin} minutes, and binds the chat that presses Start. Anyone with it could bind theirs, so keep it to yourself.</span>
                 <span className="cluster">
-                  <a className="btn btn-primary" href={link.link} target="_blank" rel="noreferrer">Open Telegram</a>
+                  <OpenOutside className="btn btn-primary" href={link.link}>Open Telegram</OpenOutside>
                   <Copy text={link.link} label="Copy link" />
                 </span>
               </div>

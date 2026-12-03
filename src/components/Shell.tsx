@@ -221,7 +221,9 @@ export function Loading() {
   return <div className="loading t-meta">Loading your workspace…</div>;
 }
 
-// The browser tab takes `doc`, or the title when it is plain text.
+// The browser tab takes `doc`, or the title when it is plain text. Clarity sends the tab title
+// unmasked, so a screen whose title names a workspace's item passes a fixed `doc`
+// (`tests/unit/clarity.test.ts`).
 export function PageHead({ title, sub, actions, back, doc }: { title: React.ReactNode; sub?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string }; doc?: string }) {
   const tab = doc ?? (typeof title === "string" ? title : undefined);
   return (

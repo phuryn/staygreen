@@ -69,21 +69,26 @@ export function PublicFrame({ page, embedded, appUrl = "https://staygreen.io", c
       <span>{page.logoText}</span>
     </>
   );
+  // Embedded, this is the dashboard editor's preview of the working copy, whose links go nowhere
+  // (the editor cancels their clicks). So every link here points at "#": Clarity runs in the
+  // dashboard and sends a clicked link's address whatever the mask (`OpenOutside`), and these
+  // addresses are built from what the builder typed. A status page itself runs no Clarity.
+  const out = (href: string) => (embedded ? "#" : href);
   return (
     <div className={`sp ${themeClass(page)}${embedded ? " sp-embedded" : ""}`} style={accentStyle(page.accent) as CSSProperties}>
       <div className="sp-inner">
         <header className="sp-head">
-          {page.homepage ? <a className="sp-brand" href={page.homepage}>{brand}</a> : <span className="sp-brand">{brand}</span>}
+          {page.homepage ? <a className="sp-brand" href={out(page.homepage)}>{brand}</a> : <span className="sp-brand">{brand}</span>}
           {page.homepage && (
-            <a className="sp-home" href={page.homepage}>
+            <a className="sp-home" href={out(page.homepage)}>
               Go to <span className="addr">{hostOf(page.homepage)}</span>
             </a>
           )}
         </header>
         {children}
         <footer className="sp-foot">{page.demo ? <div className="stack-sm sp-demo">
-          <p>A demo created by the <a href={new URL("/", appUrl).href} className="link">Staygreen</a> team. Clone and manage it in your account:</p>
-          <a className="btn btn-primary" href={new URL(`/app/clone/${encodeURIComponent(page.slug)}`, appUrl).href}>Clone status page</a>
+          <p>A demo created by the <a href={out(new URL("/", appUrl).href)} className="link">Staygreen</a> team. Clone and manage it in your account:</p>
+          <a className="btn btn-primary" href={out(new URL(`/app/clone/${encodeURIComponent(page.slug)}`, appUrl).href)}>Clone status page</a>
           <p>Next, you can add extra monitors (Supabase, Stripe, webhooks etc.)</p>
         </div> : page.poweredBy ? <Link href="/" className="sp-foot-link">Powered by Staygreen</Link> : <span />}</footer>
       </div>

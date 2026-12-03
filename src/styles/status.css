@@ -113,6 +113,8 @@
 .sg-banner-body p { overflow-wrap: anywhere; }
 .sg-banner-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-4); }
 .sg-banner-link { display: inline-flex; align-items: center; min-height: var(--target); margin-block: -10px; color: var(--ink); font-size: var(--t-1); font-weight: var(--w-bold); }
+/* The dashboard's preview opens the status page from a button (`OpenOutside`); it keeps the link's look. */
+button.sg-banner-link { padding: 0; border: 0; background: none; cursor: pointer; text-decoration: underline; text-decoration-thickness: var(--hair); text-underline-offset: 0.2em; }
 .sg-banner-x { flex: none; display: grid; place-items: center; width: var(--target); height: var(--target); margin: -10px -10px -10px 0; border: 0; border-radius: var(--r-1); background: transparent; color: var(--ink-2); }
 .sg-banner-x:hover { color: var(--ink); background: var(--surface); }
 .sg-banner-x svg { width: 18px; height: 18px; }

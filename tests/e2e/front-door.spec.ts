@@ -34,8 +34,11 @@ test("Clerk's sign-in and sign-up load with nothing refused by the CSP", async (
   for (const path of ["/sign-in", "/sign-up"]) {
     await page.goto(path);
     await expect(page.locator(".cl-rootBox").first()).toBeVisible();
-    // The pattern is drawn after the form; give it the moment it takes.
-    await page.waitForLoadState("networkidle").catch(() => {});
+    // The pattern is drawn after the form; give it the moment it takes. Bounded, because the
+    // network may never go quiet: from 2026-12-03 Clerk's bot protection (`protect.clerk.com`)
+    // keeps requests open on development, and an unbounded wait spent the whole test timeout on
+    // the first page, at `050e837` as at `bea3fa4`.
+    await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
   }
   expect(refused).toEqual([]);
 });

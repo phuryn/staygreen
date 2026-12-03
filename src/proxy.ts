@@ -1,4 +1,5 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
+import { CLARITY_ORIGINS, clarityProjectId } from "@/lib/clarity";
 
 /* Next 16's middleware. It attaches the Clerk session and writes the CSP, and
    decides nothing else (`AGENTS.md § 1.5`): every page and every action checks
@@ -8,6 +9,9 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
    the policy on the request headers too, so Next's own scripts carry the same
    nonce. The root layout hands it to `<ClerkProvider>` from `x-nonce`
    (`docs/integrations.md § Clerk › The CSP header`). */
+
+/** Clarity's origins, admitted only while a project id is set (`src/lib/clarity.ts`). */
+const clarity: readonly string[] = clarityProjectId() ? CLARITY_ORIGINS : [];
 
 export default clerkMiddleware({
   contentSecurityPolicy: {
@@ -19,7 +23,9 @@ export default clerkMiddleware({
       // Clerk's sign-in and sign-up draw a background pattern as a `data:` SVG; without this the
       // browser refuses it and logs an error on every visit. An image can't run script.
       // Page assets are served by this host; no wildcard or new external image origin.
-      "img-src": ["'self'", "data:"],
+      "img-src": ["'self'", "data:", ...clarity],
+      // Clerk merges these with its own; empty adds nothing.
+      "connect-src": [...clarity],
     },
   },
 });

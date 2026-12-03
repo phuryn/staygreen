@@ -40,7 +40,9 @@ describe("the custom domain card", () => {
     // Switching links is the owner's to do whenever they like, so a live domain leaves no step open.
     expect(text(live)).toMatch(/Ready to share , done/);
     expect(live).not.toContain('aria-current');
-    expect(live).toContain(`href="https://status.askone.org"`);
+    // Opened by a button, so the address is never a link Clarity could send on a click (`OpenOutside`).
+    expect(live).toContain(`<button type="button" class="code wrap-anywhere pe-domain-open">https://status.askone.org</button>`);
+    expect(live).not.toContain(`href="https://status.askone.org"`);
     expect(live).toContain(`data-copies="https://status.askone.org"`);
   });
   it("tells the owner the Staygreen address keeps working and that domain changes need no save", () => {

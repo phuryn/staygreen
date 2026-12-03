@@ -7,6 +7,7 @@ import { PlanTable } from "@/components/PlanTable";
 import { SoonTag } from "@/components/Tags";
 import { soonAreas } from "@/lib/launch";
 import { limits } from "@/lib/plans";
+import { ClarityCopy } from "@/components/ClarityCopy";
 import { invoicesEnabled } from "@/lib/invoices/enabled";
 import { ADDRESS_LINE, COMPANY, legalContactEmail } from "@/lib/legal";
 import { GITHUB_REPO } from "@/lib/site-links";
@@ -28,7 +29,7 @@ export default function Pricing() {
   const contact = legalContactEmail();
   const invoices = invoicesEnabled();
   return (
-    <>
+    <ClarityCopy>
       <section className="wrap band-tight stack-lg">
         <div className="stack">
           <h1 className="t-display">Free for most apps. Builder when you need more.</h1>
@@ -95,6 +96,6 @@ export default function Pricing() {
           </div>
         </dl>
       </section>
-    </>
+    </ClarityCopy>
   );
 }

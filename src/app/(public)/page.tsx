@@ -8,6 +8,7 @@ import { PlanCards } from "@/components/landing/PlanCards";
 import { firstCity, secondCity } from "@/components/landing/plan-copy";
 import { StateBadge, StateIcon } from "@/components/State";
 import { SoonTag } from "@/components/Tags";
+import { ClarityCopy } from "@/components/ClarityCopy";
 import { isBuilt, isLive } from "@/lib/launch";
 import { limits } from "@/lib/plans";
 
@@ -33,7 +34,7 @@ const second = isBuilt("scan") ? { href: "/scan", label: "Scan your app" } : { h
 export default function Landing() {
   const structuredData = homeStructuredData();
   return (
-    <>
+    <ClarityCopy>
       {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />}
       <section className="wrap lp-hero" aria-labelledby="hero-h">
         <h1 id="hero-h" className="lp-h1">
@@ -176,6 +177,6 @@ export default function Landing() {
           <Link href={second.href} className="btn btn-lg">{second.label}</Link>
         </div>
       </section>
-    </>
+    </ClarityCopy>
   );
 }

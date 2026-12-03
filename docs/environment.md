@@ -15,6 +15,8 @@ Keep secrets in each service's secret store. NEXT_PUBLIC_ values are embedded in
 | `BENCH_PORT` | probe | Optional / tool-managed | Port passed to benchmark target child processes. | Benchmark runner |
 | `BENCH_ROLE` | probe | Optional / tool-managed | Internal benchmark child mode; target starts the fixture server. | Benchmark runner |
 | `BENCH_TARGET_WORKERS` | probe | Optional / tool-managed | Number of benchmark target workers. | Benchmark runner |
+| `CLARITY_CHECK_ID` | tests | Optional / tool-managed | Optional: the Clarity project id the running-tag check expects the deployment to load. | Your Microsoft Clarity project; empty skips the comparison |
+| `CLARITY_CHECK_URL` | app / build, tests | Optional / tool-managed | The deployment the Clarity running-tag check (npm run clarity:check) visits; unset, the check skips. | A deployment of yours with a Clarity project id set |
 | `CLERK_PUBLISHABLE_KEY` | tests | Optional / tool-managed | Testing SDK alias populated from the app publishable key. | Browser test setup |
 | `CLERK_SECRET_KEY` | app, sender Worker, tests, configuration sample | app: required; sender Worker: required | Server-side Clerk API credential; never a public variable. | Your Clerk instance API keys |
 | `CLERK_WEBHOOK_SECRET` | app, configuration sample | app: optional / defaulted | Reserved signing secret; no Clerk deletion webhook handler is implemented yet. | Leave unset until a handler is implemented |
@@ -39,7 +41,7 @@ Keep secrets in each service's secret store. NEXT_PUBLIC_ values are embedded in
 | `LIVE_REPORT` | tests | Optional / tool-managed | Optional destination for live suggestion-test output. | Local test invocation |
 | `LIVE_SITES` | tests | Optional / tool-managed | Optional site-list input for network tests. | Local test invocation |
 | `NEXT_DIST_DIR` | app / build | Optional / tool-managed | Next build directory override, used to isolate browser tests. | Build/test runner |
-| `NEXT_PUBLIC_CLARITY_PROJECT_ID` | app, app browser, configuration sample | app: optional / defaulted; app browser: optional / defaulted | Optional analytics project; absence loads no script. Configure cookieless operation. | Your Microsoft Clarity project |
+| `NEXT_PUBLIC_CLARITY_PROJECT_ID` | app, app browser, app / build, configuration sample | app: optional / defaulted; app browser: optional / defaulted | Optional analytics project; absence loads no script. Configure cookieless operation. | Your Microsoft Clarity project |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | app, app browser, tests, configuration sample | app: required; app browser: required | Browser-safe Clerk publishable key for the same instance as the secret key. | Your Clerk instance API keys |
 | `NEXT_PUBLIC_LEGAL_CONTACT_EMAIL` | app, app browser, app / build, configuration sample | app: optional / defaulted; app browser: optional / defaulted | Public contact address shown on legal pages. | Your deployment operator |
 | `NEXT_PUBLIC_STATUS_HOST` | app, app browser, app / build, configuration sample | app: optional / defaulted; app browser: optional / defaulted | Browser-visible status host; override the hosted-service default. | Your DNS configuration |

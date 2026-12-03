@@ -1,10 +1,10 @@
 // Kit previews of the widget's pieces. The pill takes the public headline, so a mixed
 // checked/paused page never earns an all-clear. Runtime isolation lives in widget/client.ts.
 
-import Link from "next/link";
 import { X } from "lucide-react";
 import type { State } from "@/lib/model";
 import { StateIcon, publicWord } from "@/components/State";
+import { OpenOutside } from "@/components/OpenOutside";
 
 /** The in-app banner: the state's word, a published or explicitly labelled example update,
  *  the way to the status page, and a dismiss button. */
@@ -18,7 +18,7 @@ export function BannerPreview({ state, text, href, onDismiss, example = false }:
         </p>
         <div className="sg-banner-meta">
           <span className="t-meta">{example ? "Example update" : "Published update"}</span>
-          <Link href={href} className="sg-banner-link">See the status page</Link>
+          <OpenOutside href={href} className="sg-banner-link">See the status page</OpenOutside>
         </div>
       </div>
       <button type="button" className="sg-banner-x" aria-label="Dismiss this update" onClick={onDismiss}>

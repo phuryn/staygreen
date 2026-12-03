@@ -32,7 +32,7 @@ export function CloneScreen({ slug, demo }: { slug: string; demo: DemoPreview })
     router.push(`/app/apps/${r.appId}/checks`);
   }
   return <>
-    <PageHead title={`Clone ${demo.page.name}`} sub={workspaceName ? `Copy into ${workspaceName}.` : "Copy this demo into your workspace."} />
+    <PageHead doc="Clone status page" title={`Clone ${demo.page.name}`} sub={workspaceName ? `Copy into ${workspaceName}.` : "Copy this demo into your workspace."} />
     <form className="panel stack" onSubmit={submit}>
       <div className="stack-sm">
         <h2 className="t-section row"><AppLogo app={demo.app} size={32} />{demo.app.name}</h2>

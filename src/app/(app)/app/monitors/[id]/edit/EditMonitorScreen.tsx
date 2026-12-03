@@ -29,7 +29,7 @@ export function EditMonitorScreen({ id }: { id: string }) {
   if (m.auto || !isCreatable(m.type)) {
     return (
       <>
-        <PageHead back={back} title={`Edit ${m.name}`} />
+        <PageHead back={back} doc="Edit monitor" title={`Edit ${m.name}`} />
         <div className="empty">
           <strong>{m.auto ? "Staygreen added this monitor with an HTTPS monitor, and it changes with that one." : "This kind of monitor can't be edited yet."}</strong>
         </div>
@@ -42,7 +42,7 @@ export function EditMonitorScreen({ id }: { id: string }) {
     <>
       <PageHead
         back={back}
-        doc={`Edit ${m.name}`}
+        doc="Edit monitor"
         title={
           <span className="row" style={{ gap: "var(--s-3)" }}>
             <TypeIcon type={m.type} size={24} />

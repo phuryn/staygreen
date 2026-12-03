@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { Copy } from "./Copy";
+import { OpenOutside } from "./OpenOutside";
 import { DeleteDialog } from "./DeleteDialog";
 import { Disclosure } from "./Disclosure";
 import { CollapsibleSection } from "./CollapsibleSection";
@@ -136,7 +137,7 @@ export function DomainSteps({ domain, verified, expired, checking, live, canVeri
     </StepItem>
     <StepItem n={3} state={live ? "done" : "next"} title={live ? "Ready to share" : "Switch your links"}>
       {live ? <>
-        <span className="pe-dns-val"><a className="code wrap-anywhere" href={url} target="_blank" rel="noreferrer">{url}</a><Copy text={url} label="Copy address" icon /></span>
+        <span className="pe-dns-val"><OpenOutside className="code wrap-anywhere pe-domain-open" href={url}>{url}</OpenOutside><Copy text={url} label="Copy address" icon /></span>
         <span className="t-2">Point your app&apos;s footer, docs and emails at it whenever you&apos;re ready.</span>
         <span className="hint">If it doesn&apos;t open on your network yet, your DNS provider is still holding the answer from before the record existed. That clears on its own, usually within an hour.</span>
       </> : <span className="hint">Once the certificate is issued, {url} is ready to share.</span>}

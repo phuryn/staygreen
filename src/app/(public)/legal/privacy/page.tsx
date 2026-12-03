@@ -11,6 +11,7 @@ import { isBuilt } from "@/lib/launch";
 import { ADDRESS_LINE, COMPANY, DPA, FAILED_CHECKS_KEPT, LEGAL_UPDATED, legalContactEmail } from "@/lib/legal";
 import { CONFIRM_MAX_AGE_SEC } from "@/lib/alerts/links";
 import { THEME_COOKIE, THEME_COOKIE_MAX_AGE } from "@/lib/theme-cookie";
+import { clarityProjectId } from "@/lib/clarity";
 
 export const metadata: Metadata = {
   ...publicPageMetadata("/legal/privacy"),
@@ -45,6 +46,8 @@ export default function PrivacyPage() {
   const receiving = isBuilt("probes");
   // Invoices appear only where this deployment talks to the invoice service (`src/lib/invoices/enabled.ts`).
   const invoices = invoicesEnabled();
+  // Clarity is named only where this build loads it (`src/lib/clarity.ts`): no id, no script.
+  const analytics = clarityProjectId() !== "";
   return (
     <div className="wrap band-tight">
       <article className="prose prose-doc">
@@ -155,10 +158,10 @@ export default function PrivacyPage() {
         <p><strong>Custom domains</strong>: we store the hostname you attach to a status page, its CNAME target, when it was added and verified, and the DNS monitor that checks its CNAME. Unverified claims expire after seven days. Our status hosting provider serves public snapshots and their images; our certificate provider receives your hostname to issue HTTPS certificates, whose names appear in public certificate transparency logs. Members-only pages require workspace sign-in and have no public summary or badge. Subscriber lists remain Coming soon.</p>
         <h2>If you visit a status page</h2>
         <p>
-          <strong>A status page is public.</strong> Anyone with its address can read it, and its README badge, which shows the page&rsquo;s name and overall state, appears wherever the builder put it. The page shows its name and logo, a link to the homepage the builder sets, its components with their state and daily uptime, and incidents with the updates the builder published. A new page starts with its app&rsquo;s address as that homepage, which is often an address one of its monitors checks. Otherwise it shows no monitor&rsquo;s address, settings or headers, and no unpublished update. What it says is the builder&rsquo;s.
+          <strong>A status page is public</strong> unless its builder made it members-only, when only signed-in members of the builder&rsquo;s workspace can open it and it has no badge. Anyone with a public page&rsquo;s address can read it, and its README badge, which shows the page&rsquo;s name and overall state, appears wherever the builder put it. The page shows its name and logo, a link to the homepage the builder sets, its components with their state and daily uptime, and incidents with the updates the builder published. A new page starts with its app&rsquo;s address as that homepage, which is often an address one of its monitors checks. Otherwise it shows no monitor&rsquo;s address, settings or headers, and no unpublished update. What it says is the builder&rsquo;s.
         </p>
         <p>
-          Staygreen records nothing about you when you read one: you need no account, we set no cookie of ours, and our database holds no IP address. Our hosting provider handles the request and, like any web host, sees your IP address. Like every page on Staygreen&rsquo;s own site, a status page loads Clerk&rsquo;s scripts from Clerk, which therefore sees your IP address too and can set the cookies described below. <strong>Legal basis:</strong> our legitimate interest (Art. 6(1)(f) GDPR) in serving the page and keeping the site secure.
+          Staygreen records nothing about you when you read one: a public page needs no account (a members-only one asks you to sign in first, like the dashboard), we set no cookie of ours, and our database holds no IP address. Our hosting provider handles the request and, like any web host, sees your IP address. A status page served at Staygreen&rsquo;s own site address, like every page of that site, loads Clerk&rsquo;s scripts from Clerk, which therefore sees your IP address too and can set the cookies described below; one served from our status host or from the builder&rsquo;s own domain doesn&rsquo;t load Clerk. <strong>Legal basis:</strong> our legitimate interest (Art. 6(1)(f) GDPR) in serving the page and keeping the site secure.
         </p>
 
         <h2>The one-time scan and embedded widget</h2>
@@ -179,7 +182,25 @@ export default function PrivacyPage() {
             <strong>Session storage.</strong> In the dashboard, the app you chose in the app switcher is kept in this tab&rsquo;s session storage, as your workspace&rsquo;s and the app&rsquo;s identifiers, so a reload keeps it. A new tab starts on all apps, and it goes when the tab closes.
           </li>
         </ul>
-        <p>Staygreen runs no analytics: no script that records how its pages are used is loaded.</p>
+        {analytics ? (
+          <>
+            <h2 id="analytics">How we see the site being used</h2>
+            <p>
+              <strong>Staygreen&rsquo;s own pages load Microsoft Clarity, without cookies.</strong> It shows us which pages people arrive on and from where, and where they click and scroll, as counts, heatmaps and replays of a visit. The Clarity project has cookies switched off, and before Clarity starts, the page tells it that analytics and advertising storage are both denied, so it sets no cookie and stores nothing in your browser. Clarity can&rsquo;t connect one visit to the next, and we never tell it who you are.
+            </p>
+            <p>
+              <strong>Where it runs.</strong> On Staygreen&rsquo;s public pages, sign-in and sign-up, and the dashboard. It never starts on a status page, on the pages our emails link to for confirming or unsubscribing an alert address, whose address is their key, on a page whose address carries anything beyond a short campaign tag, such as an invitation, or when the site you came from sent its full address rather than only its name. A link from our pages to a status page opens it afresh, so Clarity doesn&rsquo;t follow you there. An alert email&rsquo;s link to an incident opens it in the dashboard: if you&rsquo;re signed in already, Clarity records it like any other dashboard page; if not, you sign in first, and Clarity doesn&rsquo;t start on that visit.
+            </p>
+            <p>
+              <strong>What it records.</strong> The page&rsquo;s address, its title, which in the dashboard names the screen and never what is on it, and where you came from: only the name of another site, such as google.com, or the Staygreen page you were on; your browser, device, screen size, language and time zone; a location Microsoft works out from your IP address; and your clicks, scrolling and mouse movement, including on the pages you move to in the same tab. It records nothing you type. On every page except the home and pricing pages, whose words are our own, text and images are masked in your browser before anything is sent, so in the dashboard and on the sign-in and sign-up pages it sees shapes, not content. On the pricing page the plans stay masked too, since there a signed-in builder sees their workspace&rsquo;s name and plan.
+            </p>
+            <p>
+              <strong>Who receives it.</strong> Microsoft, with your IP address, as a controller under its own <a href="https://www.microsoft.com/privacy/privacystatement" rel="noreferrer">privacy statement</a>, not as our processor. For a company in the EU, as we are, that is Microsoft Ireland Operations Limited, which transfers the data to Microsoft Corporation in the United States under Standard Contractual Clauses. Microsoft keeps replays for 30 days, and the heatmaps and counts made from them for 9 months. <strong>Legal basis:</strong> our legitimate interest (Art. 6(1)(f) GDPR) in knowing how people find and use Staygreen, so we can improve it.
+            </p>
+          </>
+        ) : (
+          <p>Staygreen runs no analytics: no script that records how its pages are used is loaded.</p>
+        )}
 
           <h2>Who else processes it</h2>
           <p>When you connect Slack or Discord, that service receives the channel identifier and alert messages, including masked evidence and links. A signed webhook sends the same information to the endpoint you choose, under your arrangement with its operator.</p>
@@ -222,6 +243,11 @@ export default function PrivacyPage() {
         <p>
           Each is a processor acting on our instructions under a data processing agreement. Where any of them processes data outside the European Economic Area, that transfer relies on the European Commission&rsquo;s Standard Contractual Clauses.
         </p>
+        {analytics && (
+          <p>
+            <strong>Microsoft</strong>, which runs Clarity, is not our processor: it receives what Clarity records, described above, as a controller of its own.
+          </p>
+        )}
         {invoices && (
           <p>
             VIES (the European Commission with the EU member states&rsquo; tax administrations), the VAT White List and KSeF (both the Polish Ministry of Finance) are not our processors: they receive a VAT ID or an invoice because the law requires or provides for it.

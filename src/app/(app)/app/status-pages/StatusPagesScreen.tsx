@@ -10,6 +10,7 @@ import { Loading, PageHead } from "@/components/Shell";
 import { StateBadge } from "@/components/State";
 import { BuilderTag } from "@/components/Tags";
 import { Copy } from "@/components/Copy";
+import { OpenOutside } from "@/components/OpenOutside";
 import { AppPicker } from "@/components/AppPicker";
 import { pageHost, pageUrl } from "@/lib/derive";
 import { limitsOf } from "@/lib/plans";
@@ -125,7 +126,7 @@ function StatusPages({ s }: { s: Workspace }) {
                       <td className="r">
                         <div className="spl-actions">
                           {manage && <Link href={`/app/status-pages/${p.id}`} className="btn btn-sm">Edit page</Link>}
-                          <Link href={`/s/${p.slug}`} className="btn btn-sm" target="_blank">View public page</Link>
+                          <OpenOutside href={`/s/${p.slug}`} className="btn btn-sm">View public page</OpenOutside>
                         </div>
                       </td>
                     </tr>

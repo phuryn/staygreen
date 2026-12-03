@@ -28,8 +28,10 @@ function ClerkOrganizationPlans() {
   // Wait for Clerk to identify the payer before mounting its checkout controls.
   // Signed-out visitors have no active organization; Clerk handles their signup.
   if (!isLoaded) return <p className="t-2" role="status">Loading workspace and plans…</p>;
+  // Masked for Clarity even on the pricing page, whose copy is otherwise recorded as text: it
+  // names the signed-in workspace, and Clerk's table shows that workspace's plan.
   return (
-    <div className="stack-sm">
+    <div className="stack-sm" data-clarity-mask="True">
       {organization && <p className="t-2">Plans and payment for workspace: <strong>{organization.name}</strong>.</p>}
       <PricingTable
         key={organization?.id ?? "signed-out"}

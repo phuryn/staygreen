@@ -25,7 +25,7 @@ export function ChecksScreen({ id }: { id: string }) {
   return (
     <>
       <PageHead
-        doc={`Checks for ${app.name}`}
+        doc="Suggested checks"
         back={{ href: "/app", label: "Overview" }}
         title={<span className="row"><AppLogo app={app} size={32} />Suggested checks for {app.name}</span>}
         sub="Find checks for this app's address and sign-in dependencies. Existing checks in this workspace are kept under Already covered."

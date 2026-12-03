@@ -28,8 +28,8 @@ export const webServer: PlaywrightTestConfig["webServer"] = {
     INVOICE_SERVICE_KEY: "",
     // Every ping URL a suite sees names production's host, whatever a developer's `.env` says.
     HEARTBEAT_HOST: "in.staygreen.io",
-    // Empty, so the day a component reads these a developer's `.env` still can't change a run.
-    // Nothing reads either yet (`docs/variables.md`).
+    // Empty, so a developer's `.env` can't change a run: no Clarity tag in any suite (its running
+    // check is `npm run clarity:check`), and no contact mailbox on the legal pages.
     NEXT_PUBLIC_CLARITY_PROJECT_ID: "",
     NEXT_PUBLIC_LEGAL_CONTACT_EMAIL: "",
     // Off: no simulated plan. `next start` runs in production mode, where the override is

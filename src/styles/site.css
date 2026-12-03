@@ -2,6 +2,8 @@
 
 .site { min-height: 100dvh; display: flex; flex-direction: column; }
 .site > main { flex: 1 0 auto; }
+/* The home and pricing copy Clarity may record as text (`ClarityCopy`): a wrapper with no box. */
+.clarity-copy { display: contents; }
 .wrap { width: 100%; max-width: calc(var(--w-site) + 2 * var(--s-6)); margin: 0 auto; padding-left: max(var(--s-5), env(safe-area-inset-left, 0px)); padding-right: max(var(--s-5), env(safe-area-inset-right, 0px)); }
 @media (max-width: 640px) { .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); } }
 
