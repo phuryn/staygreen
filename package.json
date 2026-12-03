@@ -2,7 +2,7 @@
   "name": "staygreen",
   "version": "0.1.0",
   "private": true,
-  "description": "Staygreen: monitoring for apps builders ship with coding agents. Next.js on Clerk and Supabase.",
+  "description": "Staygreen: uptime monitoring and status pages for the apps you build. Next.js on Clerk and Supabase.",
   "scripts": {
     "cli:build": "npm --prefix packages/staygreen run build",
     "cli:contract": "esbuild scripts/generate-mcp-contract.ts --bundle --platform=node --format=esm --packages=external --outfile=scripts/dist/generate-mcp-contract.mjs --log-level=warning && node scripts/dist/generate-mcp-contract.mjs",

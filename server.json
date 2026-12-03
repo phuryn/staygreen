@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.phuryn/staygreen",
   "title": "Staygreen",
-  "description": "Uptime monitoring and status pages for apps built with coding agents: status, incidents, setup.",
+  "description": "Uptime monitoring and status pages for the apps you build: status, incidents, setup.",
   "version": "1.1.4",
   "websiteUrl": "https://staygreen.io",
   "repository": {

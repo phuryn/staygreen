@@ -1,6 +1,6 @@
 # Staygreen
 
-Uptime and incident monitoring for apps built with coding agents: checks from more than one location, incidents with the evidence attached, and a public status page for each app. Free plan at [staygreen.io](https://staygreen.io).
+Uptime monitoring and status pages for the apps you build: checks from more than one location that read what your app returns, cron heartbeats, alerts on failed Stripe webhooks and a paused Supabase project, incidents with the evidence attached, and a public status page for each app. Your coding agent can set it up over MCP. Free plan at [staygreen.io](https://staygreen.io).
 
 ![Staygreen's dashboard: every monitor of an app with its state, latest checks and response time, and the locations they run from](docs/images/dashboard-overview.webp)
 
