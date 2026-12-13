@@ -2,8 +2,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { ProductPage } from "@/components/landing/ProductPage";
-import { guidePath, publishedGuide } from "@/lib/guides";
-import { productPages, type ProductKey } from "@/lib/product-pages";
+import { guidePath, publishedGuide, publishedGuides } from "@/lib/guides";
+import { productPages, SETUP_LABEL, type ProductKey } from "@/lib/product-pages";
 import { destinations, publishedProductPaths } from "@/lib/site-navigation";
 
 const switches = vi.hoisted(() => ({ frankfurt: true, agents: true }));
@@ -77,6 +77,18 @@ it("publishes all seven routes with a matching live guide from the registry", ()
     const markup = renderToStaticMarkup(createElement(ProductPage, { product }));
     expect(markup).toContain(`href="${guidePath(guide!.slug)}"`);
   }
+});
+
+it.each(products)("%s names its setup guide on the button and lists every published guide for the product", (product) => {
+  const markup = renderToStaticMarkup(createElement(ProductPage, { product }));
+  const main = productPages[product].guide;
+  expect(markup).toContain(`href="${guidePath(main)}">${SETUP_LABEL}</a>`);
+  expect(markup).not.toContain("Read the guide");
+  const own = publishedGuides().filter(guide => guide.product === product);
+  const list = markup.slice(markup.indexOf('id="product-guides"'));
+  expect([...list.matchAll(/class="guide-index-row" href="([^"]+)"/g)].map(m => m[1]))
+    .toEqual([main, ...own.map(guide => guide.slug).filter(slug => slug !== main)].map(guidePath));
+  for (const { title } of own) expect(list).toContain(title);
 });
 
 it("takes the hosted agent page out of discovery and omits Frankfurt when those services are off", async () => {

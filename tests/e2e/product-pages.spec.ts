@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { guidePath, publishedGuides } from "../../src/lib/guides";
-import { productPages, type ProductKey } from "../../src/lib/product-pages";
+import { productPages, SETUP_LABEL, type ProductKey } from "../../src/lib/product-pages";
 import { destinations } from "../../src/lib/site-navigation";
 import { THEME_COOKIE } from "../../src/lib/theme-cookie";
 import { expectInertSpecimen, unexpectedSpecimenRequests } from "./support/site-specimens";
@@ -26,7 +26,11 @@ for (const [width, height, touch] of [[390, 844, true], [1280, 900, false]] as c
           await expect(page.locator("body")).toHaveAttribute("data-clarity-mask", "True");
           const main = page.getByRole("main");
           await expect(main.getByRole("heading", { level: 1 })).toHaveText(entry.headline);
-          await expect(main.getByRole("link", { name: "Read the guide" })).toHaveAttribute("href", guidePath(entry.guide));
+          await expect(main.getByRole("link", { name: SETUP_LABEL })).toHaveAttribute("href", guidePath(entry.guide));
+          const own = publishedGuides().filter(guide => guide.product === product);
+          const list = main.getByRole("region", { name: own.length > 1 ? "Step-by-step guides" : "Step-by-step guide" });
+          expect(await list.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href"))))
+            .toEqual([entry.guide, ...own.map(guide => guide.slug).filter(slug => slug !== entry.guide)].map(guidePath));
           expect(await main.getByRole("link", { name: "Start free" }).evaluateAll(links => links.map(link => link.getAttribute("href"))))
             .toEqual([destinations.start.href, destinations.start.href]);
           await expect(main.getByRole("link", { name: "Scan your app" })).toHaveAttribute("href", destinations.scan.href);
@@ -50,7 +54,7 @@ test("each product opens its guide and each guide links back to its product", as
   for (const product of products) {
     const destination = destinations[product];
     await page.goto(destination.href);
-    await page.getByRole("link", { name: "Read the guide" }).click();
+    await page.getByRole("link", { name: SETUP_LABEL }).click();
     await expect(page).toHaveURL(new URL(guidePath(productPages[product].guide), BASE_URL).href);
     await page.getByRole("navigation", { name: "Continue reading" }).getByRole("link", { name: destination.label, exact: true }).click();
     await expect(page).toHaveURL(new URL(destination.href, BASE_URL).href);
@@ -84,7 +88,7 @@ test.describe("before the demo can run in the browser", () => {
   test("the initial uptime picture keeps its interactive control disabled", async ({ page }) => {
     await page.goto("/uptime-monitoring");
     await expect(page.getByRole("button", { name: "Break the database" })).toBeDisabled();
-    await expect(page.getByRole("link", { name: "Read the guide" })).toBeVisible();
+    await expect(page.getByRole("link", { name: SETUP_LABEL })).toBeVisible();
   });
 });
 

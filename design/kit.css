@@ -146,6 +146,7 @@
   padding-top: var(--s-6);
 }
 .product-points p { color: var(--ink-2); }
+.product-guides { margin-top: var(--s-7); }
 @media (min-width: 48em) {
   .product-hero {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

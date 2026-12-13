@@ -7,6 +7,9 @@ import { stripeAlertCopy } from "./stripe-alert-copy";
 
 export type ProductKey = Guide["product"];
 
+/** The hero's second button opens the product's guide; the label says it walks through setup, as "Read the guide" didn't (the owner's review, 2026-12-13). */
+export const SETUP_LABEL = "Set it up step by step";
+
 type Point = { title: string; text: string };
 type ProductContent = {
   headline: string;

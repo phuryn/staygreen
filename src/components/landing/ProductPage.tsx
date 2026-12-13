@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GuideList } from "./GuideList";
 import { GuidePicture, SAMPLE_HEALTH_ADDRESS } from "@/components/guide/GuidePicture";
-import { guidePath, publishedGuide } from "@/lib/guides";
-import { productPages, type ProductKey } from "@/lib/product-pages";
+import { guidePath, publishedGuide, publishedGuides } from "@/lib/guides";
+import { productPages, SETUP_LABEL, type ProductKey } from "@/lib/product-pages";
 import { destinations } from "@/lib/site-navigation";
 import { Disagree } from "./Disagree";
 
@@ -11,6 +12,8 @@ export function ProductPage({ product }: { product: ProductKey }) {
   const page = productPages[product];
   const guide = publishedGuide(page.guide);
   if (!destination.built || !guide) notFound();
+  // Every published guide for this product, the one the hero links first.
+  const guides = [guide, ...publishedGuides().filter(g => g.product === product && g.slug !== guide.slug)];
 
   const { start, scan } = destinations;
   return (
@@ -23,7 +26,7 @@ export function ProductPage({ product }: { product: ProductKey }) {
             <p className="lp-lead">{page.lead}</p>
             <div className="cluster">
               <Link href={start.href} className="btn btn-primary btn-lg">{start.label}</Link>
-              <Link href={guidePath(guide.slug)} className="btn btn-lg">Read the guide</Link>
+              <Link href={guidePath(guide.slug)} className="btn btn-lg">{SETUP_LABEL}</Link>
             </div>
           </div>
           {page.picture === "disagree"
@@ -38,6 +41,10 @@ export function ProductPage({ product }: { product: ProductKey }) {
             </section>
           ))}
         </div>
+        <section className="guide-group product-guides" aria-labelledby="product-guides">
+          <h2 className="t-section" id="product-guides">{guides.length > 1 ? "Step-by-step guides" : "Step-by-step guide"}</h2>
+          <GuideList entries={guides} />
+        </section>
       </div>
       <section className="wrap lp-close" aria-labelledby="product-close">
         <h2 className="lp-h2" id="product-close">{page.closing}</h2>
