@@ -5,17 +5,21 @@ import { Loader2 } from "lucide-react";
 import { StateIcon } from "@/components/State";
 import { firstCity, secondCity } from "./plan-copy";
 
-// The landing hero's one live thing: the same request, read two ways. A ping only sees the
+// The uptime demo: the same request, read two ways. A ping only sees the
 // status code, so it stays up while the body says the database is gone. It is an example on
 // sample data, played in the browser, and it says so: it never claims to have checked or sent
 // anything.
 
 type Phase = "up" | "checking" | "confirming" | "down" | "recovering";
 
-export function Disagree() {
+export function Disagree({ address }: { address: string }) {
   const [phase, setPhase] = useState<Phase>("up");
+  const [ready, setReady] = useState(false);
   const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    setReady(true);
+    return () => timers.current.forEach(clearTimeout);
+  }, []);
 
   const at = (ms: number, p: Phase) => timers.current.push(window.setTimeout(() => setPhase(p), ms));
   const broken = phase !== "up" && phase !== "recovering";
@@ -48,7 +52,7 @@ export function Disagree() {
       <div className="hx-top">
         <span className="hx-req">
           <span className="hx-method">GET</span>
-          <span className="hx-url">askone.org/api/health</span>
+          <span className="hx-url">{address}</span>
         </span>
         <span className="hx-code">200 OK in 182 ms</span>
       </div>
@@ -85,7 +89,7 @@ export function Disagree() {
         {broken ? (
           <button type="button" className="btn btn-lg" onClick={fixIt}>Fix the database</button>
         ) : (
-          <button type="button" className="btn btn-lg btn-ink" onClick={breakIt}>Break the database</button>
+          <button type="button" className="btn btn-lg btn-ink" disabled={!ready} onClick={breakIt}>Break the database</button>
         )}
         <span className="hx-note">
           {phase === "down" ? "This is when Staygreen alerts you, with the response that failed." : phase === "up" ? "An example on sample data. Nothing real is touched." : " "}

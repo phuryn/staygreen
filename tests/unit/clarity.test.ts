@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CLARITY_ORIGINS, mayRecord } from "@/lib/clarity";
+import { GUIDE_INDEX, guidePath, publishedGuides } from "@/lib/guides";
 import { startClarity } from "@/components/Clarity";
 import { StatusPageView } from "@/components/status/StatusPageView";
 import { viewFromSim } from "@/lib/public-page";
@@ -28,6 +29,28 @@ afterEach(() => {
 
 describe("where a document starts Clarity", () => {
   const at = (path: string, referrer = "") => mayRecord(`https://staygreen.io${path}`, referrer);
+
+  it("allows clean published guide addresses through the existing mask and address rules", () => {
+    for (const path of [GUIDE_INDEX.href, ...publishedGuides().map(({ slug }) => guidePath(slug))]) {
+      expect(at(path), path).toBe(true);
+      expect(at(`${path}?token=example`), path).toBe(false);
+    }
+    expect(at("/guides/no-such-guide")).toBe(false);
+  });
+
+  it("allows only exact product paths, including the Alerts page", () => {
+    for (const path of ["/uptime-monitoring", "/cron-jobs", "/alerts", "/status-pages", "/stripe", "/supabase", "/agents"]) {
+      expect(at(path), path).toBe(true);
+      expect(at(`${path}?token=example`), path).toBe(false);
+    }
+    expect(at("/alerts/confirm/not-a-token")).toBe(false);
+  });
+
+  it("allows the brand page without tagging its downloads or other paths under it", () => {
+    expect(at("/brand")).toBe(true);
+    expect(at("/brand?token=example")).toBe(false);
+    expect(at("/brand/staygreen-brand-kit.zip")).toBe(false);
+  });
 
   it("starts on Staygreen's own pages and the dashboard", () => {
     for (const path of ["/", "/pricing", "/scan", "/support", "/bot", "/legal/privacy", "/legal/terms", "/sign-in", "/sign-up", "/app", "/app/monitors", "/app/monitors/0b6f7c1e-1111-4222-8333-944455556666"]) {
@@ -59,7 +82,7 @@ describe("where a document starts Clarity", () => {
   });
 
   it("starts with a plain anchor, and not with any other fragment", () => {
-    expect(at("/#checks")).toBe(true);
+    expect(at("/#main")).toBe(true);
     for (const hash of ["/#/sign-in", "/#token=abc", "/#a b", "/#1"]) expect(at(hash), hash).toBe(false);
   });
 

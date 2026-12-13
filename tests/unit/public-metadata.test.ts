@@ -5,15 +5,23 @@ import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import { GUIDE_INDEX, guidePath, publishedGuides } from "@/lib/guides";
 import { INDEXED_PATHS, isIndexableSite, metadataBase, publicPageMetadata } from "@/lib/public-metadata";
+import { destinations } from "@/lib/site-navigation";
+import { productPages } from "@/lib/product-pages";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const app = join(root, "src/app");
-const publicPaths = ["/", "/pricing", "/scan", "/bot", "/legal/terms", "/legal/privacy"];
+const standalonePaths = ["/", "/pricing", "/scan", "/bot", "/legal/terms", "/legal/privacy", "/brand"];
+const productRoutes = new Map([
+  ["/uptime-monitoring", "uptime"], ["/cron-jobs", "cron"], ["/alerts", "alerts"], ["/status-pages", "statusPages"],
+  ["/stripe", "stripe"], ["/supabase", "supabase"], ["/agents", "agents"],
+] as const);
+const publicPaths = [...standalonePaths, ...productRoutes.keys(), GUIDE_INDEX.href, ...publishedGuides().map(({ slug }) => guidePath(slug))];
 afterEach(() => vi.unstubAllEnvs());
 
 describe("production-only public indexing", () => {
-  it.each(["https://staygreen.io", "https://staygreen.io/", "https://staygreen.io:443"]) ("indexes the six public pages on %s", (url) => {
+  it.each(["https://staygreen.io", "https://staygreen.io/", "https://staygreen.io:443"]) ("indexes the public pages and published guides on %s", (url) => {
     vi.stubEnv("APP_URL", url);
     expect(INDEXED_PATHS).toEqual(publicPaths);
     for (const path of INDEXED_PATHS) {
@@ -24,7 +32,7 @@ describe("production-only public indexing", () => {
     expect(result.sitemap).toBe("https://staygreen.io/sitemap.xml");
     expect(result.rules).toEqual({
       userAgent: "*", allow: publicPaths,
-      disallow: ["/app", "/api", "/mcp", "/sign-in", "/sign-up", "/alerts", "/unsubscribe"],
+      disallow: ["/app", "/api", "/mcp", "/sign-in", "/sign-up", "/alerts/confirm/", "/unsubscribe"],
     });
   });
 
@@ -76,21 +84,47 @@ it("keeps share-card fields only at the root, without title/image overrides or a
   expect(layout).toMatch(/robots:\s*\{\s*index:\s*false,\s*follow:\s*false\s*\}/);
 }, 30_000); // Parses every app source: past 5 s beside the gate's database suites (2026-10-28).
 
-it("opts in only the six named pages, with a canonical matching each page's own route", () => {
+it("opts in only the named public routes, with a canonical matching each route", () => {
   const optedIn: string[] = [];
   for (const path of sources(app)) {
+    const source = parse(path);
     const visit = (node: ts.Node) => {
       if (ts.isCallExpression(node) && node.expression.getText() === "publicPageMetadata") {
-        const route = relative(join(app, "(public)"), path).replaceAll("\\", "/").replace(/(^|\/)page\.tsx$/, "") || "/";
+        const route = relative(join(app, "(public)"), path).replaceAll("\\", "/")
+          .replace(/(^|\/)\([^/]+\)(?=\/)/g, "").replace(/(^|\/)page\.tsx$/, "") || "/";
         const normalized = route.startsWith("/") ? route : `/${route}`;
-        expect(node.arguments[0]?.getText()).toBe(JSON.stringify(normalized));
+        const destination = normalized === "/brand" ? "brand" : [...productRoutes.entries()].find(([href]) => href === normalized)?.[1];
+        const canonical = destination ? "destination.href"
+          : normalized === "/guides/[slug]" ? "guidePath(guide.slug)"
+          : normalized === GUIDE_INDEX.href ? "GUIDE_INDEX.href" : JSON.stringify(normalized);
+        expect(node.arguments[0]?.getText()).toBe(canonical);
+        if (destination) {
+          expect(destinations[destination].href).toBe(normalized);
+          const declaration = source.statements.filter(ts.isVariableStatement)
+            .flatMap(statement => [...statement.declarationList.declarations])
+            .find(binding => binding.name.getText() === "destination");
+          expect(declaration?.initializer?.getText()).toBe(`destinations.${destination}`);
+        }
         optedIn.push(normalized);
       }
       ts.forEachChild(node, visit);
     };
-    visit(parse(path));
+    visit(source);
   }
-  expect(optedIn.sort()).toEqual([...publicPaths].sort());
+  expect(optedIn.sort()).toEqual([...standalonePaths, ...productRoutes.keys(), GUIDE_INDEX.href, "/guides/[slug]"].sort());
+});
+
+it("checks in a distinct preview file and current alt text for every product", () => {
+  const images: Buffer[] = [];
+  for (const [href, product] of productRoutes) {
+    const segment = join(app, "(public)", href === "/alerts" ? "alerts/(marketing)" : href.slice(1));
+    const png = readFileSync(join(segment, "opengraph-image.png"));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)], href).toEqual([1200, 630]);
+    expect(readFileSync(join(segment, "opengraph-image.alt.txt"), "utf8").trim())
+      .toBe(`Staygreen. ${destinations[product].label}. ${productPages[product].headline}.`);
+    expect(images.some(image => image.equals(png)), href).toBe(false);
+    images.push(png);
+  }
 });
 
 it("checks in the public PNG and a multi-size ICO made from the mark", () => {

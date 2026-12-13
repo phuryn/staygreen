@@ -18,7 +18,7 @@ if (!BASE) console.warn("clarity:check skipped: set CLARITY_CHECK_URL to a deplo
 test.skip(!BASE, "CLARITY_CHECK_URL is not set");
 
 /** Where a clean arrival starts the tag. The dashboard is left out: it needs an account. */
-const TAGGED = ["/", "/pricing", "/scan", "/support", "/legal/privacy", "/legal/terms", "/sign-in", "/sign-up", "/?utm_source=clarity-check"];
+const TAGGED = ["/", "/pricing", "/scan", "/support", "/brand", "/guides", "/guides/add-your-app", "/legal/privacy", "/legal/terms", "/sign-in", "/sign-up", "/?utm_source=clarity-check"];
 
 /** Where it must stay off: a parameter outside the campaign tags (an ad click id, Clerk's
  *  invitation ticket, a sign-in's way back), an alert email's confirm or unsubscribe page, a status page. */

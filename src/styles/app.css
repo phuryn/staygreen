@@ -8,6 +8,7 @@
 
 /* ---------- shell ---------- */
 .shell { display: grid; grid-template-columns: var(--w-rail) minmax(0, 1fr); min-height: 100dvh; }
+.shell-content { display: flex; flex-direction: column; min-width: 0; }
 .rail { position: sticky; top: 0; height: 100dvh; overflow-y: auto; background: var(--raised); border-right: var(--hair) solid var(--line); }
 .rail-inner { display: flex; flex-direction: column; gap: var(--s-5); padding: var(--s-5) var(--s-3) var(--s-4); min-height: 100%; }
 .rail-top { display: flex; flex-direction: column; gap: var(--s-2); padding: 0 var(--s-2); }
@@ -43,6 +44,7 @@
 }
 .rail-count { font-size: var(--t-1); color: var(--on-accent); background: var(--down); font-weight: var(--w-bold); border-radius: var(--r-pill); padding: 1px 8px; }
 .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--s-3); }
+.rail-help { display: flex; align-items: flex-end; gap: var(--s-2); padding-inline-end: var(--s-2); }
 .plan-box { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3); border-radius: var(--r-2); background: var(--surface); border: var(--hair) solid var(--line); box-shadow: var(--rest); text-decoration: none; }
 .rail-org { flex: 1; min-width: 0; }
 .rail-org .cl-rootBox, .rail-org .cl-organizationSwitcherTrigger { max-width: 100%; }
@@ -55,6 +57,8 @@
 .drawer-x { position: absolute; right: var(--s-2); top: var(--s-3); }
 
 .main { padding: var(--s-6) max(var(--s-6), env(safe-area-inset-right, 0px)) var(--s-9) var(--s-6); min-width: 0; width: 100%; max-width: calc(var(--w-app) + 2 * var(--s-6)); }
+.app-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 var(--s-4); margin-top: auto; padding: var(--s-2) var(--s-6); border-top: var(--hair) solid var(--line); color: var(--ink-3); font-size: var(--t-1); }
+.app-foot nav { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); }
 .loading { padding: var(--s-7) 0; }
 /* A click on a dashboard link, until its screen is there (`usePendingPath`, `Shell.tsx`): after a
    beat the screen being left fades back, so a slow answer is seen to be coming and a quick one
@@ -66,7 +70,7 @@
   .rail-switch, .rail-app-option { min-height: var(--target); }
   /* Rows sized to their content: on a page shorter than the screen the grid's spare height would
      otherwise be shared out, and the top bar grew to a quarter of the phone. */
-  .shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .rail { display: none; }
   .topbar { display: flex; align-items: center; gap: var(--s-3); position: sticky; top: env(safe-area-inset-top, 0px); z-index: var(--z-sticky); background: var(--surface); border-bottom: var(--hair) solid var(--line); padding: var(--s-2) max(16px, env(safe-area-inset-right, 0px)) var(--s-2) max(16px, env(safe-area-inset-left, 0px)); }
   .topbar > a { text-decoration: none; }
@@ -76,6 +80,7 @@
   .topbar-app .rail-app-status { padding: 0; gap: 0; }
   .topbar .btn-icon { margin-left: auto; }
   .main { padding: var(--s-5) max(16px, env(safe-area-inset-right, 0px)) var(--s-9) max(16px, env(safe-area-inset-left, 0px)); }
+  .app-foot { padding-inline: max(var(--s-4), env(safe-area-inset-left, 0px)) max(var(--s-4), env(safe-area-inset-right, 0px)); }
 }
 
 /* ---------- page head ---------- */

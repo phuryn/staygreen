@@ -1,0 +1,1 @@
+Staygreen. Supabase. Know when your Supabase project stops answering.

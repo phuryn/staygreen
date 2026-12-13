@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useOrganization } from "@clerk/nextjs";
 import { useWorkspaceProfile } from "@/components/WorkspaceProfile";
 import { canDeleteApps as mayDeleteApps, DeleteAppDialog } from "@/components/DeleteApp";
 import { Loading, PageHead } from "@/components/Shell";
 import { BuilderMark, BuilderTag, SoonTag } from "@/components/Tags";
-import { currentTheme, setTheme, type ThemeChoice } from "@/components/theme";
+import { setTheme, useThemeChoice, type ThemeChoice } from "@/components/theme";
 import { has, limits, limitsOf } from "@/lib/plans";
 import { isLive } from "@/lib/launch";
 import { plural } from "@/lib/format";
@@ -32,8 +32,7 @@ const themes: { id: ThemeChoice; label: string }[] = [
 function Settings({ s }: { s: Workspace }) {
   const { organization } = useOrganization();
   const profile = useWorkspaceProfile();
-  const [theme, setT] = useState<ThemeChoice>("system");
-  useEffect(() => setT(currentTheme()), []);
+  const theme = useThemeChoice();
   const builder = has(s.plan, "history_1y");
   const name = organization?.name ?? "This workspace";
   const del = useRef<HTMLDialogElement>(null);
@@ -100,7 +99,7 @@ function Settings({ s }: { s: Workspace }) {
               <div className="seg st-seg" role="radiogroup" aria-labelledby="th-l">
                 {themes.map((t) => (
                   <label key={t.id}>
-                    <input type="radio" name="theme" checked={theme === t.id} onChange={() => { setTheme(t.id); setT(t.id); }} />
+                    <input type="radio" name="theme" checked={theme === t.id} onChange={() => setTheme(t.id)} />
                     <span>{t.label}</span>
                   </label>
                 ))}

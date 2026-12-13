@@ -5,7 +5,8 @@ import { findSupabase, supabaseUrl } from "./supabase-detect";
 
 /** Deterministic catalogue; signatures/endpoints and their sources are pinned in
  * tests/unit/dependency-detect.test.ts. No script is executed or fetched to detect these. */
-export type DependencyProvider = "Clerk" | "Supabase Auth" | "Firebase Auth" | "Auth0" | "Auth.js" | "First-party dependency";
+export const SIGN_IN_PROVIDERS = ["Clerk", "Supabase Auth", "Auth0", "Firebase Auth", "Auth.js"] as const;
+export type DependencyProvider = typeof SIGN_IN_PROVIDERS[number] | "First-party dependency";
 export type DependencyTarget = { provider: DependencyProvider; host: string; url: string; keyword: string; purpose: string; headers?: Record<string, string>; requiresKey?: boolean };
 export const MAX_DEPENDENCIES = 6;
 export const registrableDomain = (host: string) => isLocalName(host) || ipVersion(host) ? null : getDomain(host, { allowPrivateDomains: true, extractHostname: false });

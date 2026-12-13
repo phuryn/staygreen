@@ -134,7 +134,7 @@ function IncidentDetail({ s, id }: { s: Workspace; id: string }) {
   );
 }
 
-function Evidence({ i }: { i: Incident }) {
+export function Evidence({ i }: { i: Pick<Incident, "evidence" | "title"> }) {
   const e = i.evidence;
   return (
     <section className="panel stack" aria-labelledby="ev">

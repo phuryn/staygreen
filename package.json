@@ -27,14 +27,14 @@
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@supabase/supabase-js": "2.117.3",
     "lucide-react": "1.61.0",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "pg": "8.23.1",
     "pg-copy-streams": "7.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
     "tldts": "6.1.86",
-    "zod": "4.6.5"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@clerk/testing": "2.2.43",
@@ -46,8 +46,9 @@
     "@types/react-dom": "19.3.0",
     "dotenv": "17.4.2",
     "esbuild": "0.28.2",
+    "fflate": "0.8.4",
     "typescript": "5.9.3",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   },
   "license": "FSL-1.1-MIT"
 }

@@ -1,3 +1,5 @@
+import { AGENT_GUIDE_SLUG, guidePath, publishedGuide } from "./guides";
+
 /* Where Staygreen points people outside the app: its public repository and issue tracker, and its
    own status page. The footer, `/support` and the app's rail read these, so a move is one edit. */
 
@@ -19,8 +21,8 @@ export const NEW_ISSUE = `${GITHUB_REPO}/issues/new/choose`;
 /** GitHub's private vulnerability reporting for the repository, on since the tracker opened. */
 export const SECURITY_REPORT = `${GITHUB_REPO}/security/advisories/new`;
 
-/** The README's section on connecting an agent, the nearest thing to docs until staygreen.io has a docs page. */
-export const AGENT_DOCS = `${GITHUB_REPO}#connect-an-agent-mcp`;
+/** Only link to agent setup help while the API and MCP surface is published. */
+export const AGENT_DOCS = publishedGuide(AGENT_GUIDE_SLUG) ? guidePath(AGENT_GUIDE_SLUG) : null;
 
 // Staygreen's own status page, served by Staygreen (the owner, 2026-10-27, decisions.md). It runs on
 // the status box and the probes it reports on, so it can't vouch for them in an outage, and `/support`

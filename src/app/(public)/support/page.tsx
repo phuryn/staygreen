@@ -46,10 +46,10 @@ export default function SupportPage() {
           Check <a href={OWN_STATUS_PAGE} rel="noreferrer">Staygreen&rsquo;s status page</a>. It runs on Staygreen itself, so if it doesn&rsquo;t load, or it shows everything working while Staygreen isn&rsquo;t, write to us.
         </p>
 
-        <h2>Connect an agent</h2>
-        <p>
-          How to connect a coding agent to Staygreen&rsquo;s MCP server, with sign-in or with an API token, is in the <a href={AGENT_DOCS} rel="noreferrer">repository&rsquo;s README</a>.
-        </p>
+        {AGENT_DOCS && <>
+          <h2>Connect an agent</h2>
+          <p>Follow <a href={AGENT_DOCS}>Connect Claude Code or Codex</a> to set up Staygreen in your coding agent.</p>
+        </>}
 
         <h2>Your data</h2>
         <p>

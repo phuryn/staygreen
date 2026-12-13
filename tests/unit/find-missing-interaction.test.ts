@@ -2,6 +2,7 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { AppAddressForm } from "@/app/(app)/app/apps/[id]/checks/ChecksScreen";
 import { SuggestedChecks, SuggestedChecksResult } from "@/components/SuggestedChecks";
+import { SuggestedChecksView } from "@/components/SuggestedChecksView";
 import type { Suggestions } from "@/lib/suggestions";
 
 // Component handlers/effects are real; a tiny hook store stands in for React's browser renderer.
@@ -30,6 +31,12 @@ const found: Suggestions = {
   ssl: null, icon: null, accent: null, supabase: null,
 };
 const render = (component: () => ReactNode) => { hooks.cursor = 0; hooks.effects = []; return component(); };
+const paintSuggestions = (s: Suggestions, onDone: () => void) => render(() => {
+  // The fake hook renderer has no React reconciliation to mount the dashboard's child view.
+  const view = SuggestedChecksResult({ appId: app.id, s, skip: null, onDone });
+  expect(view.type).toBe(SuggestedChecksView);
+  return SuggestedChecksView(view.props);
+});
 type Element = ReactElement<Record<string, unknown>>;
 function elements(node: ReactNode): Element[] {
   if (Array.isArray(node)) return node.flatMap(elements);
@@ -111,7 +118,7 @@ it("adds only ticked missing checks, excluding covered and unticked ones; DNS st
     { ...found.http[0], url: "https://example.com/up", root: false, ticked: false, assertions: [assertion] },
   ], dns: [{ kind: "dns", record: "NS", recordName: "example.com", expected: "ns.example.net", name: "Nameservers", purpose: "DNS changes" }] };
   const onDone = vi.fn();
-  const paint = () => render(() => SuggestedChecksResult({ appId: app.id, s, skip: null, onDone }));
+  const paint = () => paintSuggestions(s, onDone);
   const dns = get(get(paint(), el => el.key === "NS example.com"), el => el.type === "input" && el.props.type === "checkbox");
   expect(dns.props.checked).toBe(false);
   (dns.props.onChange as (event: { target: { checked: boolean } }) => void)({ target: { checked: true } });
@@ -129,7 +136,7 @@ it("adds only ticked missing checks, excluding covered and unticked ones; DNS st
 
 it("starts SMTP unticked and carries its chosen port and the API gateway status into saving", async () => {
   const s: Suggestions = { ...found, http: [{ ...found.http[0], name: "API reachable", url: "https://api.example.com/", discovered: true, expect: "404" }], tcp: [{ kind: "tcp", host: "smtp.example.com", port: 465, tls: true, name: "SMTP", ms: 2 }] };
-  const paint = () => render(() => SuggestedChecksResult({ appId: app.id, s, skip: null, onDone: vi.fn() }));
+  const paint = () => paintSuggestions(s, vi.fn());
   const smtp = get(get(paint(), el => el.key === "tcp smtp.example.com:465"), el => el.type === "input");
   expect(smtp.props.checked).toBe(false);
   (smtp.props.onChange as (e: { target: { checked: boolean } }) => void)({ target: { checked: true } });

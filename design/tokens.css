@@ -42,6 +42,8 @@
   --wash-up: #e7f6ec;
   /* A healthy day on an uptime bar: a tint, so the days that weren't healthy are what you see. */
   --bar-up: #8fd4ab;
+  /* The original favicon and share cards keep their published green. */
+  --icon-green: #0F9A4E;
   --wash-warn: #fdf3e1;
   --wash-down: #fdecec;
   --wash-info: #eaf0ff;
@@ -246,8 +248,11 @@
   --t-2: 15px;
   --t-3: 18px;
   --t-4: 28px;
+  --t-guide: clamp(32px, 5vw, 48px);
   --t-h2: clamp(36px, 4.4vw, 64px);
   --t-5: clamp(52px, 7.6vw, 120px);
+  --t-landing-hero: clamp(42px, 7.8vw, 116px);
+  --t-landing-lead: clamp(18px, 1.5vw, 21px);
 
   --lh-tight: 0.95;
   --lh-h2: 1;
@@ -255,6 +260,7 @@
   --lh-body: 1.5;
 
   --track-display: -0.045em;
+  --track-landing: -0.04em;
   --track-h2: -0.035em;
   --track-title: -0.02em;
 
@@ -273,6 +279,10 @@
   --s-8: 72px;
   --s-9: 112px;
   --s-10: 168px;
+  --s-landing-section: clamp(72px, 9vw, 144px);
+  --s-landing-gap: clamp(32px, 5vw, 80px);
+  --s-landing-hero: clamp(40px, 4.5vw, 64px);
+  --s-landing-lead: clamp(32px, 3.5vw, 48px);
 
   --r-1: 6px;
   --r-2: 10px;
@@ -286,10 +296,15 @@
   --rule: 2px;
 
   --target: 44px;
+  --target-foot-fine: 28px;
+  --head-height: 68px;
+  --w-nav-pop: 400px;
+  --w-foot-column: 128px;
   --control: 40px;
   --control-sm: 32px;
 
   --w-read: 68ch;
+  --w-guide: 800px;
   --w-site: 1280px;
   --w-app: 1200px;
   --w-rail: 240px;

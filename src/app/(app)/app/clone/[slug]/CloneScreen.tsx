@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useOrganization } from "@clerk/nextjs";
 import { AppLogo } from "@/components/AppLogo";
-import { MonitorIdentity } from "@/components/MonitorTable";
+import { MonitorIdentity } from "@/components/MonitorIdentity";
 import { Loading, PageHead } from "@/components/Shell";
 import { BuilderTag } from "@/components/Tags";
 import type { DemoPreview } from "@/lib/demo-clone";

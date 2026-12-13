@@ -47,13 +47,15 @@ export function pingLines(url: string): Record<PingPlace, { label: string; code:
 /** A heartbeat's ping URL, its only credential (`AGENTS.md § 2.8`), and the line to paste for
  *  each place a job runs, or only `only` when the screen knows where. The monitor's page shows it
  *  again; `onPage` is that page, which titles it itself. */
-export function HeartbeatUrl({ url, name, field, only, onPage }: { url: string; name?: string; field?: string; only?: PingPlace; onPage?: boolean }) {
+export function HeartbeatUrl({ url, name, field, only, onPage, copy = true }: {
+  url: string; name?: string; field?: string; only?: PingPlace; onPage?: boolean; copy?: boolean;
+}) {
   const lines = pingLines(url);
   const num = field?.trim() || "emails_sent";
   const block = (p: PingPlace) => (
     <div className="stack-sm">
       <pre className="snippet wrap">{lines[p].code}</pre>
-      <div><Copy text={lines[p].code} label="Copy" /></div>
+      {copy && <div><Copy text={lines[p].code} label="Copy" /></div>}
     </div>
   );
   return (
@@ -64,9 +66,9 @@ export function HeartbeatUrl({ url, name, field, only, onPage }: { url: string; 
           {!onPage && <strong>{name ? `Ping URL for ${name}` : "Your ping URL"}</strong>}
           <code className="code wrap-anywhere hb-url">{url}</code>
           <span className="t-meta">{onPage ? "" : "Copy it into your job. You can see it again on the monitor's page. "}Anyone who has it can report for this job, so keep it out of public files.</span>
-          <div className="cluster">
+          {copy && <div className="cluster">
             <Copy text={url} label="Copy URL" />
-          </div>
+          </div>}
         </div>
       </div>
       {/* in.staygreen.io doesn't resolve until the receiver ships with the checks (2026-10-22). */}

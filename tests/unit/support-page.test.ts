@@ -1,18 +1,17 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import SupportPage from "@/app/(public)/support/page";
+import { SiteFrame } from "@/components/landing/SiteFrame";
 import { ADDRESS_LINE, COMPANY } from "@/lib/legal";
 import { AGENT_DOCS, GITHUB_REPO, NEW_ISSUE, OWN_STATUS_PAGE, SECURITY_REPORT } from "@/lib/site-links";
+import { railHelpLinks } from "@/lib/site-navigation";
 
 /* `/support`, the one page the public footer and the app's rail both send people to: public
    questions to the issue tracker, private ones to the mailbox, and the warning that issues are
    public before anyone pastes a credential into one. */
 
-const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-const read = (path: string) => readFileSync(ROOT + path, "utf8");
+vi.mock("next/navigation", () => ({ usePathname: () => "/support" }));
 
 function render(email: string) {
   vi.stubEnv("NEXT_PUBLIC_LEGAL_CONTACT_EMAIL", email);
@@ -70,10 +69,10 @@ describe("the support page", () => {
   });
 
   it("is linked from the public footer, beside the repository and the status page, and from the app's rail", () => {
-    const frame = read("src/components/landing/SiteFrame.tsx");
+    const frame = renderToStaticMarkup(createElement(SiteFrame, { children: null }));
     expect(frame).toContain('href="/support"');
-    expect(frame).toMatch(/href=\{GITHUB_REPO\}[^>]*>GitHub</);
-    expect(frame).toMatch(/href=\{OWN_STATUS_PAGE\}[^>]*>Status</);
-    expect(read("src/components/Shell.tsx")).toContain('href="/support"');
+    expect(frame).toContain(`href="${GITHUB_REPO}"`);
+    expect(frame).toContain(`href="${OWN_STATUS_PAGE}"`);
+    expect(railHelpLinks).toContainEqual({ href: "/support", label: "Support", built: true });
   });
 });

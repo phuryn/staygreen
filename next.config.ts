@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import { parsePublicEnv, parseServerEnv } from "./src/lib/env-schema";
+import { GUIDE_INDEX } from "./src/lib/guides";
 import { KEPT_SCREEN_S } from "./src/lib/poll";
 
 /* `AGENTS.md § 1.7`: the env schema runs here, at build and at dev start, not
@@ -35,6 +36,9 @@ export default function config(phase: string): NextConfig {
     // Clerk on an organization switch, so a kept screen never predates a write or shows another
     // workspace. `KEPT_SCREEN_S` is under the poll's minute (`src/lib/poll.ts`).
     experimental: { staleTimes: { dynamic: KEPT_SCREEN_S } },
+    async redirects() {
+      return [{ source: "/docs/:path*", destination: GUIDE_INDEX.href, permanent: true }];
+    },
     async headers() {
       return [
         {

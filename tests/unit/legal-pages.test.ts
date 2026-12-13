@@ -15,6 +15,7 @@ import { MAX_BODY_BYTES, MAX_REDIRECTS } from "@/checks/http";
 import { SNIPPET_BYTES } from "@/checks/mask";
 import { fail, USER_AGENT } from "@/checks/types";
 import { builderOnlyLocations, checkedFromNow, every, list, locationsNow } from "@/components/landing/plan-copy";
+import { SiteFrame } from "@/components/landing/SiteFrame";
 import { mayRecord } from "@/lib/clarity";
 import { built, type LaunchArea } from "@/lib/launch";
 import { ADDRESS_LINE, COMPANY, DPA, FAILED_CHECKS_KEPT, REFUND_IF_CLOSED } from "@/lib/legal";
@@ -43,6 +44,10 @@ const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
 // The page's own copy is real; vendor cards are verified in the browser suite.
 vi.mock("@clerk/nextjs", () => ({ PricingTable: () => null, useOrganization: () => ({ isLoaded: true, organization: null }) }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...await importOriginal<typeof import("next/navigation")>(),
+  usePathname: () => "/",
+}));
 
 /** What a reader sees: markup stripped, the few entities React escapes put back. */
 const text = (html: string) =>
@@ -122,7 +127,7 @@ describe("the legal pages", () => {
   });
 
   it("are linked from the public footer", () => {
-    const frame = read("src/components/landing/SiteFrame.tsx");
+    const frame = renderToStaticMarkup(createElement(SiteFrame, { children: null }));
     expect(frame).toContain('href="/legal/terms"');
     expect(frame).toContain('href="/legal/privacy"');
   });
@@ -281,7 +286,10 @@ describe("the privacy policy", () => {
   it("quotes the numbers the code enforces", () => {
     expect(t).toContain(`for an HTTP check, the status and at most ${SNIPPET_BYTES.toLocaleString("en-US")} bytes of the response, masked`);
     expect(t).toContain(`the last ${FAILED_CHECKS_KEPT} failed checks`);
-    expect(t).toContain(`lasts ${THEME_COOKIE_MAX_AGE / 86_400} days`);
+    expect(t).toContain(`lasts up to ${THEME_COOKIE_MAX_AGE / 86_400} days`);
+    expect(t).toContain("when you use the theme switch or choose a theme in Settings. Following your device clears the cookie.");
+    // The header reads Clerk's marker in the browser, under its plain or suffixed name (`hasMemberCookie`).
+    expect(t).toContain("__client_uat (Clerk may add a suffix to its name), in your browser on the public pages, only to choose whether the header shows Sign in or Open dashboard");
     expect(t).toContain(THEME_COOKIE);
     expect(t).toContain(USER_AGENT.split(" ")[0]);
     expect(t).toContain(DPA.name);

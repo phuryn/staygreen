@@ -9,6 +9,8 @@ import { offers, productLines } from "@/lib/plan-offer";
 import { GITHUB_REPO, MAKER } from "@/lib/site-links";
 import { SiteFrame } from "@/components/landing/SiteFrame";
 
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+
 type Node = Record<string, unknown> & { "@type": string };
 const graph = (url: string) => homeStructuredData(url)!["@graph"] as Node[];
 const byType = (nodes: Node[], type: string) => nodes.find(n => n["@type"] === type)!;
@@ -77,12 +79,9 @@ describe("the homepage's structured data", () => {
   });
 
   // The markup names a founder only because every public page's footer does, linking the same address.
-  it("names the founder the footer names, linking where the footer links", async () => {
-    vi.doMock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
-    const { SiteFrame: Frame } = await import("@/components/landing/SiteFrame");
-    const html = renderToStaticMarkup(await Frame({ children: null }));
+  it("names the founder the footer names, linking where the footer links", () => {
+    const html = renderToStaticMarkup(createElement(SiteFrame, { children: null }));
     expect(html).toContain(`Made by <a href="${MAKER.url}" rel="noreferrer">${MAKER.name}</a>`);
-    vi.doUnmock("next/headers");
   });
 
   // A search for the name alone returned landscaping firms (2026-11-08): the title carries the category.

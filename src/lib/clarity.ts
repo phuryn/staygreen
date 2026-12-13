@@ -32,6 +32,9 @@
 
    Empty id: no script, no request, no CSP origin, and the privacy page says no analytics runs. */
 
+import { GUIDE_INDEX, guidePath, publishedGuides } from "./guides";
+import { publishedProductPaths } from "./site-navigation";
+
 /** The Clarity project id, inlined at build (`docs/variables.md`). */
 export function clarityProjectId(): string {
   return process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim() ?? "";
@@ -43,7 +46,10 @@ export function clarityProjectId(): string {
 export const CLARITY_ORIGINS = ["https://*.clarity.ms", "https://c.bing.com"] as const;
 
 /** Staygreen's own pages a document may start the tag on, besides the dashboard (`/app/…`). */
-const SITE_PAGES = new Set(["/", "/pricing", "/scan", "/support", "/bot", "/legal/privacy", "/legal/terms", "/sign-in", "/sign-up"]);
+const SITE_PAGES = new Set([
+  "/", "/pricing", "/scan", "/support", "/bot", "/brand", "/legal/privacy", "/legal/terms", "/sign-in", "/sign-up",
+  ...publishedProductPaths, GUIDE_INDEX.href, ...publishedGuides().map(({ slug }) => guidePath(slug)),
+]);
 
 /** Campaign tags and a referring site's own `ref`: what a link to Staygreen is allowed to carry. */
 const CAMPAIGN_PARAM = /^(?:utm_[a-z_]+|ref)$/;
@@ -52,7 +58,7 @@ const CAMPAIGN_PARAM = /^(?:utm_[a-z_]+|ref)$/;
  *  An email address, a phrase or a long opaque id keeps the tag off. */
 const CAMPAIGN_VALUE = /^[A-Za-z0-9._-]{1,64}$/;
 
-/** A plain in-page anchor, such as `/#checks`. */
+/** A plain in-page anchor, such as `/#main`. */
 const ANCHOR = /^#[A-Za-z][\w-]*$/;
 
 export function taggedPath(pathname: string): boolean {

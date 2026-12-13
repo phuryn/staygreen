@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { UNSAFE_PortalProvider, UserButton } from "@clerk/nextjs";
-import { Activity, Bell, Bot, CreditCard, Gauge, LayoutDashboard, LifeBuoy, Menu, PanelsTopLeft, Settings, Siren, X } from "lucide-react";
+import { Activity, Bell, BookOpen, Bot, CreditCard, Gauge, LayoutDashboard, LifeBuoy, Menu, PanelsTopLeft, Settings, Siren, X } from "lucide-react";
 import { openIncidents } from "@/lib/derive";
 import { isBuilt, isLive, type LaunchArea } from "@/lib/launch";
 import { pendingPathOf } from "@/lib/navigation";
 import { limitsOf } from "@/lib/plans";
+import { destinations, railHelpLinks } from "@/lib/site-navigation";
 import { useWorkspace, type Workspace } from "@/lib/workspace-store";
 import { Logo } from "./Logo";
 import { AppLine, AppRow } from "./AppSwitcher";
@@ -17,6 +18,8 @@ import { Toasts } from "./Toasts";
 import { DocTitle } from "@/components/DocTitle";
 import { useSelfHostedPlan } from "./SelfHostedPlan";
 import { WorkspaceSwitcher } from "./WorkspaceProfile";
+import { ThemeSwitch } from "./ThemeSwitch";
+import { SiteLink } from "./landing/SiteLink";
 
 // Every screen of the dashboard, in the order a builder meets the jobs. A screen whose area
 // isn't built yet (`launch.ts`) is still listed, so the whole product is in view, and says
@@ -131,16 +134,25 @@ function Rail({ s, at, onNavigate }: { s: Workspace | null; at: string; onNaviga
         </nav>
         {/* The public /support page, the same one the site's footer links: one place for
             everyone, so a member's question and a stranger's get the same answers. */}
-        <nav aria-label="Help" className="rail-group">
-          <ul>
-            <li>
-              <Link href="/support" className="rail-link" onClick={onNavigate}>
-                <LifeBuoy aria-hidden="true" strokeWidth={1.75} />
-                <span className="grow">Support</span>
-              </Link>
-            </li>
-          </ul>
-        </nav>
+        <div className="rail-help">
+          <nav aria-label="Help" className="rail-group grow">
+            <ul>
+              {railHelpLinks.map((link) => {
+                const isGuide = link.href === destinations.guides.href;
+                const Icon = isGuide ? BookOpen : LifeBuoy;
+                const label = <><Icon aria-hidden="true" strokeWidth={1.75} /><span className="grow">{link.label}</span></>;
+                return (
+                  <li key={link.href}>
+                    {isGuide
+                      ? <SiteLink destination={link} className="rail-link" newTab>{label}</SiteLink>
+                      : <Link href={link.href} className="rail-link" onClick={onNavigate}>{label}</Link>}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <ThemeSwitch />
+        </div>
         <div className="rail-user">
           <div className="rail-org">
             <WorkspaceSwitcher />
@@ -152,7 +164,7 @@ function Rail({ s, at, onNavigate }: { s: Workspace | null; at: string; onNaviga
   );
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({ children, footer }: { children: React.ReactNode; footer: React.ReactNode }) {
   const s = useWorkspace();
   const drawer = useRef<HTMLDialogElement>(null);
   const path = usePathname();
@@ -191,9 +203,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </UNSAFE_PortalProvider>
       </dialog>
-      <main id="main" className="main" aria-busy={pending ? true : undefined}>
-        {children}
-      </main>
+      <div className="shell-content">
+        <main id="main" className="main" aria-busy={pending ? true : undefined}>
+          {children}
+        </main>
+        {footer}
+      </div>
       <Toasts />
     </div>
   );

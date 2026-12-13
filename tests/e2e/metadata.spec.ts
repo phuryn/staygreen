@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { isBuilt } from "../../src/lib/launch";
+import { GUIDE_INDEX, guidePath, publishedGuides } from "../../src/lib/guides";
+import { productPages } from "../../src/lib/product-pages";
+import { destinations } from "../../src/lib/site-navigation";
 import { offers } from "../../src/lib/plan-offer";
 import { BASE_URL } from "./web-server";
 
@@ -12,7 +15,7 @@ function meta(html: string, key: string): string | undefined {
   return [...html.matchAll(/<meta\s[^>]*>/g)].map(([tag]) => attributes(tag)).find((attrs) => attrs.name === key || attrs.property === key)?.content;
 }
 
-for (const path of ["/", "/pricing", "/scan", "/bot", "/legal/terms", "/legal/privacy"]) {
+for (const path of ["/", "/pricing", "/scan", "/bot", "/legal/terms", "/legal/privacy", "/brand", GUIDE_INDEX.href, guidePath(publishedGuides()[0].slug), "/uptime-monitoring", "/alerts"]) {
   test(`${path} serves a complete card and its own canonical without JavaScript`, async ({ request }) => {
     const response = await request.get(path);
     expect(response.status()).toBe(200);
@@ -26,7 +29,10 @@ for (const path of ["/", "/pricing", "/scan", "/bot", "/legal/terms", "/legal/pr
     expect(meta(html, "og:type")).toBe("website");
     expect(meta(html, "og:image:width")).toBe("1200");
     expect(meta(html, "og:image:height")).toBe("630");
-    expect(meta(html, "og:image:alt")?.trim()).toBe("Staygreen. Your app is up. Is it working?");
+    const product = path === "/uptime-monitoring" ? "uptime" : path === "/alerts" ? "alerts" : null;
+    expect(meta(html, "og:image:alt")?.trim()).toBe(product
+      ? `Staygreen. ${destinations[product].label}. ${productPages[product].headline}.`
+      : "Staygreen. Your app is up. Is it working?");
     expect(meta(html, "twitter:card")).toBe("summary_large_image");
     expect(meta(html, "twitter:image")).toBe(meta(html, "og:image"));
     expect(meta(html, "robots")).toBe("noindex, nofollow");
@@ -36,6 +42,7 @@ for (const path of ["/", "/pricing", "/scan", "/bot", "/legal/terms", "/legal/pr
     expect(new URL(canonical!.href).href).toBe(new URL(path, BASE_URL).href);
     const imageUrl = new URL(meta(html, "og:image")!);
     expect(imageUrl.origin).toBe(BASE_URL);
+    if (product) expect(imageUrl.pathname).toMatch(new RegExp(`^${path}/opengraph-image`));
     const image = await request.get(imageUrl.href);
     expect(image.status()).toBe(200);
     expect(image.headers()["content-type"]).toMatch(/^image\/png/);
@@ -114,3 +121,13 @@ for (const path of ["/sign-in", "/sign-up", "/alerts/confirm/not-a-token", "/uns
     expect(html).not.toMatch(/<link[^>]+rel="canonical"/);
   });
 }
+
+test("the alert confirmation link keeps the site's default share image", async ({ request }) => {
+  const [home, confirmation] = await Promise.all(["/", "/alerts/confirm/not-a-token"].map(async path => {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    return response.text();
+  }));
+  expect(meta(confirmation, "og:image")).toBe(meta(home, "og:image"));
+  expect(meta(confirmation, "og:image:alt")?.trim()).toBe("Staygreen. Your app is up. Is it working?");
+});

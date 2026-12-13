@@ -58,6 +58,103 @@
 .prose-doc a { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: var(--hair); }
 .prose-doc a:hover { text-decoration-thickness: var(--rule); }
 
+/* Guides keep reading text narrow and give the product specimens their own room. */
+.reading-flow { max-width: var(--w-guide); margin-inline: auto; padding-block: var(--s-7) var(--s-8); }
+.reading-flow > * + * { margin-top: var(--s-6); }
+.reading-flow .t-title { font-size: var(--t-guide); }
+.reading-link { color: var(--accent-text); text-decoration: underline; }
+.reading-link:hover { text-decoration-thickness: var(--rule); }
+.guide-group > h2 { margin-bottom: var(--s-3); }
+.guide-index-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-1) var(--s-3);
+  align-items: start;
+  padding: var(--s-3) var(--s-2);
+  border-top: var(--hair) solid var(--line);
+  border-radius: var(--r-1);
+  text-decoration: none;
+}
+.guide-index-row:hover, .guide-index-row:focus-visible { background: var(--raised); }
+.guide-index-row svg { width: var(--s-4); height: var(--s-4); margin-top: var(--s-1); color: var(--ink-2); }
+.guide-index-title { font-weight: var(--w-bold); }
+.guide-index-row:hover .guide-index-title { text-decoration: underline; }
+.guide-index-description { grid-column: 2; }
+.guide-facts {
+  display: grid;
+  gap: var(--s-3) var(--s-5);
+  padding-block: var(--s-3);
+  border-block: var(--hair) solid var(--line);
+}
+.guide-facts dt { font-weight: var(--w-bold); }
+.guide-facts dd { color: var(--ink-2); }
+.guide-contents ol { list-style: decimal; padding-inline-start: var(--s-5); margin-top: var(--s-2); }
+.guide-contents li::marker { color: var(--ink-2); }
+.guide-contents a { display: inline-block; padding-block: var(--s-1); }
+.guide-step { border-top: var(--hair) solid var(--line); padding-block: var(--s-5) var(--s-6); scroll-margin-top: var(--s-8); }
+.guide-step-heading { display: flex; align-items: baseline; gap: var(--s-2); margin-bottom: var(--s-3); }
+.guide-copy { overflow-wrap: anywhere; }
+.guide-copy p { color: var(--ink-2); }
+.guide-copy strong { color: var(--ink); }
+.guide-copy pre.snippet { margin-top: var(--s-3); }
+.guide-figure { margin-top: var(--s-4); }
+.guide-figure-hero { margin-top: 0; }
+.guide-specimen { min-width: 0; overflow-wrap: anywhere; --btn-r: var(--r-control); }
+.guide-specimen-framed {
+  background: var(--raised);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--r-3);
+  padding: var(--s-4);
+}
+.guide-figure figcaption { margin-top: var(--s-2); }
+.guide-next { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); border-top: var(--hair) solid var(--line); padding-top: var(--s-3); margin-top: 0; }
+.guide-next a { display: inline-flex; align-items: center; min-height: var(--control-sm); }
+@media (min-width: 48em) {
+  .guide-index-row { grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr); gap: var(--s-4); }
+  .guide-index-description { grid-column: auto; }
+  .guide-facts { grid-template-columns: 1fr 1fr; }
+}
+@media (pointer: coarse) {
+  .guide-contents a, .guide-next a { min-height: var(--target); }
+  .guide-contents a { display: inline-flex; align-items: center; }
+}
+
+/* Product pages pair a short lead with the same specimens used in the guides. */
+.product-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-6);
+  padding-block: var(--s-7);
+}
+.product-hero-copy {
+  display: grid;
+  gap: var(--s-4);
+}
+.product-kicker { color: var(--ink-2); font-weight: var(--w-medium); }
+.product-hero h1 {
+  font-size: var(--t-guide);
+  line-height: var(--lh-h2);
+  letter-spacing: var(--track-h2);
+  text-wrap: balance;
+}
+.product-points {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6);
+  border-top: var(--hair) solid var(--line);
+  padding-top: var(--s-6);
+}
+.product-points p { color: var(--ink-2); }
+@media (min-width: 48em) {
+  .product-hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-7);
+    padding-block: var(--s-8);
+  }
+  .product-points { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 /* Numbers and addresses are tokens, never prose. */
 .num { white-space: nowrap; flex: none; font-variant-numeric: tabular-nums; text-transform: none; }
 .code { font-family: var(--f-mono); font-size: 0.86em; background: var(--sunk); border-radius: 4px; padding: 0.12em 0.4em; white-space: nowrap; text-transform: none; }
@@ -165,6 +262,29 @@ pre.snippet.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (pointer: coarse) {
   .btn, .btn-sm { min-height: var(--target); }
   .btn-icon, .btn-icon.btn-sm { width: var(--target); }
+}
+
+/* CSS chooses the named action on the first paint, including the device's palette. */
+.btn.theme-switch { width: var(--target); min-height: var(--target); flex: none; }
+.theme-action { display: flex; align-items: center; gap: var(--s-2); }
+.btn .theme-action { position: absolute; inset: 0; justify-content: center; }
+.theme-switch { position: relative; }
+.theme-switch .theme-to-light, :root[data-theme="dark"] .theme-switch .theme-to-dark { display: none; }
+:root[data-theme="dark"] .theme-switch .theme-to-light { display: flex; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-switch .theme-to-dark { display: none; }
+  :root:not([data-theme]) .theme-switch .theme-to-light { display: flex; }
+}
+.theme-switch-row { display: flex; width: 100%; min-height: var(--target); align-items: center; text-align: start; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; }
+.theme-switch-row .theme-action { width: 100%; }
+.theme-switch-row .theme-action svg { order: 1; margin-inline-start: auto; width: var(--s-4); height: var(--s-4); }
+.theme-switch-row:hover { text-decoration: underline; }
+
+.foot-link { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--target); color: var(--ink-3); text-decoration: none; }
+.foot-link:hover { text-decoration: underline; }
+.outside-icon { flex: none; width: var(--s-3); height: var(--s-3); }
+@media (hover: hover) and (pointer: fine) {
+  .foot-link { min-height: var(--target-foot-fine); }
 }
 
 /* ---------- forms ---------- */

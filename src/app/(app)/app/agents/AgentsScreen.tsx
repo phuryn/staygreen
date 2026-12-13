@@ -26,15 +26,7 @@ function Agents({ s, mcpUrl, tokens, activity }: Props & { s: Workspace }) {
     <>
       <PageHead title="Agents and API" sub="Let your coding agent read how your apps are doing, set up monitoring for a new one, and draft incident updates for you to publish." />
 
-      <section className="section" aria-labelledby="connect-h">
-        <h2 id="connect-h" className="t-section">Connect your agent</h2>
-        <div className="panel stack-sm">
-          <p>Add this remote MCP URL in your agent&apos;s settings. Its sign-in opens in your browser; choose the workspace you want it to use.</p>
-          <div className="spread"><code className="code wrap-anywhere">{mcpUrl}</code><Copy text={mcpUrl} label="Copy MCP URL" /></div>
-          <p className="t-meta">Every call needs sign-in or a workspace token. OAuth allows reading, adding monitors, short pauses and incident drafts.</p>
-          <p className="t-meta">For REST, POST a JSON object to <code className="code wrap-anywhere">{new URL("/api/v1/", mcpUrl).href}&lt;tool_name&gt;</code> with your workspace token in the Authorization header. The tools and inputs are the same.</p>
-        </div>
-      </section>
+      <AgentConnection mcpUrl={mcpUrl} />
 
       <section className="section" aria-labelledby="tl-h">
         <div className="section-head">
@@ -126,6 +118,34 @@ function Agents({ s, mcpUrl, tokens, activity }: Props & { s: Workspace }) {
   );
 }
 
+export function AgentConnection({ mcpUrl, copy = true }: { mcpUrl: string; copy?: boolean }) {
+  return (
+    <section className="section" aria-labelledby="connect-h">
+      <h2 id="connect-h" className="t-section">Connect your agent</h2>
+      <div className="panel stack-sm">
+        <p>Add this remote MCP URL in your agent&apos;s settings. Its sign-in opens in your browser; choose the workspace you want it to use.</p>
+        <div className="spread"><code className="code wrap-anywhere">{mcpUrl}</code>{copy && <Copy text={mcpUrl} label="Copy MCP URL" />}</div>
+        <p className="t-meta">Every call needs sign-in or a workspace token. OAuth allows reading, adding monitors, short pauses and incident drafts.</p>
+        <p className="t-meta">For REST, POST a JSON object to <code className="code wrap-anywhere">{new URL("/api/v1/", mcpUrl).href}&lt;tool_name&gt;</code> with your workspace token in the Authorization header. The tools and inputs are the same.</p>
+      </div>
+    </section>
+  );
+}
+
+export function TokenFields({ name, scope, busy = false, onName, onScope }: {
+  name: string;
+  scope: "read" | "write";
+  busy?: boolean;
+  onName?: (value: string) => void;
+  onScope?: (scope: "read" | "write") => void;
+}) {
+  return <>
+    <label className="field">Client or pipeline name<input className="input" value={name} onChange={onName && (e => onName(e.target.value))} readOnly={!onName} maxLength={60} autoComplete="off" disabled={busy} /></label>
+    <label className="field">Access<select className="input" value={scope} onChange={onScope && (e => onScope(e.target.value as "read" | "write"))} disabled={busy || !onScope}><option value="read">Read only</option><option value="write">Read and write</option></select></label>
+    <p className="hint">Write access adds setup, monitor creation, pauses up to 24 hours, and incident drafts. It cannot delete or publish.</p>
+  </>;
+}
+
 function Tokens({ tokens }: { tokens: TokenSummary[] }) {
   const acts = useActs();
   const [creating, setCreating] = useState(false);
@@ -163,11 +183,8 @@ function Tokens({ tokens }: { tokens: TokenSummary[] }) {
     <Modal open={creating} onClose={close} undismissable={busy || !!secret}>
       <ModalBody title={secret ? "Save your token" : "Create an API token"}>
         <div className="stack-sm">
-          {secret ? <><p>This value is shown once. Store it in your pipeline&apos;s secret settings.</p><code className="code wrap-anywhere">{secret}</code><Copy text={secret} label="Copy token" /></> : <>
-            <label className="field">Client or pipeline name<input className="input" value={name} onChange={e => setName(e.target.value)} maxLength={60} autoComplete="off" disabled={busy} /></label>
-            <label className="field">Access<select className="input" value={scope} onChange={e => setScope(e.target.value as "read" | "write")} disabled={busy}><option value="read">Read only</option><option value="write">Read and write</option></select></label>
-            <p className="hint">Write access adds setup, monitor creation, pauses up to 24 hours, and incident drafts. It cannot delete or publish.</p>
-          </>}
+          {secret ? <><p>This value is shown once. Store it in your pipeline&apos;s secret settings.</p><code className="code wrap-anywhere">{secret}</code><Copy text={secret} label="Copy token" /></> :
+            <TokenFields name={name} scope={scope} busy={busy} onName={setName} onScope={setScope} />}
           {error && <p className="error" role="alert">{error}</p>}
         </div>
       </ModalBody>

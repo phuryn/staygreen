@@ -74,9 +74,28 @@ export function AddChannels({ ready }: { ready: boolean }) {
 }
 
 export function RoutingSettings({ s, view, manage }: { s: Workspace; view: AlertsView; manage: boolean }) {
+  const router = useRouter();
+  const save: typeof saveAlertRouting = async (input) => {
+    const result = await saveAlertRouting(input);
+    if (result.ok) router.refresh();
+    return result;
+  };
+  return <AlertRouting s={s} view={view} save={manage ? save : undefined} />;
+}
+
+type Severity = "all" | "incident" | "warning";
+type RoutingView = Pick<AlertsView, "routes" | "channels">;
+
+/** The router and the write are supplied by the dashboard. The public guide supplies only data. */
+export function AlertRouting({ s, view, save, initialSeverity = "all" }: {
+  s: Pick<Workspace, "apps" | "monitors" | "features">;
+  view: RoutingView;
+  save?: typeof saveAlertRouting;
+  initialSeverity?: Severity;
+}) {
   const [appId, setApp] = useState(s.apps[0]?.id ?? "");
   const [monitorId, setMonitor] = useState<string | null>(null);
-  const [severity, setSeverity] = useState<"all" | "incident" | "warning">("all");
+  const [severity, setSeverity] = useState<Severity>(initialSeverity);
   if (!s.apps.length) return null;
   return <section className="section" aria-labelledby="rt-h">
     <div className="section-head"><h2 id="rt-h" className="t-section">Which alerts go where</h2></div>
@@ -88,13 +107,14 @@ export function RoutingSettings({ s, view, manage }: { s: Workspace; view: Alert
         <label className="field"><span className="label">Alert severity</span><select className="select" value={severity} onChange={(e) => setSeverity(e.target.value as typeof severity)}><option value="all">All alerts</option><option value="incident" disabled={!holds(s, "alert_rules")}>Incidents{!holds(s, "alert_rules") ? " (Builder)" : ""}</option><option value="warning" disabled={!holds(s, "alert_rules")}>Warnings{!holds(s, "alert_rules") ? " (Builder)" : ""}</option></select></label>
       </div>
       {!holds(s, "alert_rules") && <BuilderTag offer="alertRules">Route by severity</BuilderTag>}
-      <RouteForm key={`${appId}:${monitorId}:${severity}:${JSON.stringify(view.routes)}`} {...{ appId, monitorId, severity, view, manage }} />
+      <RouteForm key={`${appId}:${monitorId}:${severity}:${JSON.stringify(view.routes)}`} {...{ appId, monitorId, severity, view, save }} />
     </div>
   </section>;
 }
 
-function RouteForm({ appId, monitorId, severity, view, manage }: { appId: string; monitorId: string | null; severity: "all" | "incident" | "warning"; view: AlertsView; manage: boolean }) {
-  const router = useRouter();
+function RouteForm({ appId, monitorId, severity, view, save }: {
+  appId: string; monitorId: string | null; severity: Severity; view: RoutingView; save?: typeof saveAlertRouting;
+}) {
   const existing = view.routes.find((r) => r.channelIds.length > 0 && r.appId === appId && r.monitorId === monitorId && r.severity === severity);
   const fallback = view.routes.filter((r) => r.channelIds.length > 0 && r.appId === appId && (r.monitorId === null || r.monitorId === monitorId) &&
     (r.severity === "all" || r.severity === severity)).sort((a, b) => Number(b.monitorId !== null) - Number(a.monitorId !== null) || Number(b.severity !== "all") - Number(a.severity !== "all"))[0];
@@ -103,17 +123,19 @@ function RouteForm({ appId, monitorId, severity, view, manage }: { appId: string
   const [ids, setIds] = useState(existing?.channelIds ?? inherited);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const save = async (e: FormEvent) => {
-    e.preventDefault(); setBusy(true); setNotice("");
-    try { const r = await saveAlertRouting({ appId, monitorId, severity, channelIds: custom ? ids : null }); setNotice(r.ok ? "Routing saved." : r.reason); if (r.ok) router.refresh(); }
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!save) return;
+    setBusy(true); setNotice("");
+    try { const r = await save({ appId, monitorId, severity, channelIds: custom ? ids : null }); setNotice(r.ok ? "Routing saved." : r.reason); }
     catch { setNotice(lost); }
     finally { setBusy(false); }
   };
-  return <form className="stack" onSubmit={save}>
-    <label className="check"><input type="checkbox" checked={custom} disabled={!manage || busy} onChange={(e) => setCustom(e.target.checked)} /><span>Choose channels for this rule</span></label>
+  return <form className="stack" onSubmit={submit}>
+    <label className="check"><input type="checkbox" checked={custom} disabled={!save || busy} onChange={(e) => setCustom(e.target.checked)} /><span>Choose channels for this rule</span></label>
     {!custom && <p className="hint">{monitorId ? "Uses the app's channels, or this monitor's All alerts rule when one exists." : severity === "all" ? "Uses all channels except any previously turned off for this app. New channels are included." : "Uses the app's All alerts rule."}</p>}
-    {custom && <fieldset className="stack-sm"><legend className="label">Send to</legend>{view.channels.map((c) => <label key={c.id} className="check"><input type="checkbox" disabled={!manage || busy} checked={ids.includes(c.id)} onChange={(e) => setIds(e.target.checked ? [...ids, c.id] : ids.filter((id) => id !== c.id))} /><span>{c.label}{c.state !== "on" ? ` (${c.state})` : ""}</span></label>)}{ids.length === 0 && <p className="hint">Saving with no channels removes this rule and uses inherited channels.</p>}</fieldset>}
-    {manage && <div className="cluster"><button className="btn btn-primary" disabled={busy} type="submit">{busy ? "Saving…" : "Save routing"}</button></div>}
+    {custom && <fieldset className="stack-sm"><legend className="label">Send to</legend>{view.channels.map((c) => <label key={c.id} className="check"><input type="checkbox" disabled={!save || busy} checked={ids.includes(c.id)} onChange={(e) => setIds(e.target.checked ? [...ids, c.id] : ids.filter((id) => id !== c.id))} /><span>{c.label}{c.state !== "on" ? ` (${c.state})` : ""}</span></label>)}{ids.length === 0 && <p className="hint">Saving with no channels removes this rule and uses inherited channels.</p>}</fieldset>}
+    {save && <div className="cluster"><button className="btn btn-primary" disabled={busy} type="submit">{busy ? "Saving…" : "Save routing"}</button></div>}
     {notice && <p role="status" className="hint">{notice}</p>}
   </form>;
 }

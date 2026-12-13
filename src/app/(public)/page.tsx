@@ -1,179 +1,266 @@
 import type { Metadata } from "next";
-import { HOME_DESCRIPTION, HOME_TITLE, homeStructuredData, jsonLd, publicPageMetadata } from "@/lib/public-metadata";
 import Link from "next/link";
-import { Catches } from "@/components/landing/Catches";
-import { Comparison } from "@/components/landing/Comparison";
-import { Disagree } from "@/components/landing/Disagree";
-import { PlanCards } from "@/components/landing/PlanCards";
-import { firstCity, secondCity } from "@/components/landing/plan-copy";
-import { StateBadge, StateIcon } from "@/components/State";
-import { SoonTag } from "@/components/Tags";
+import { ArrowRight, Cable, CreditCard, Database, Globe, HeartPulse, ShieldCheck } from "lucide-react";
 import { ClarityCopy } from "@/components/ClarityCopy";
-import { isBuilt, isLive } from "@/lib/launch";
+import { LandingPicture } from "@/components/guide/LandingPictures";
+import { SetupSpecimen } from "@/components/guide/SetupSpecimen";
+import { SpecimenFigure } from "@/components/guide/SpecimenFigure";
+import { AlertChannels } from "@/components/landing/AlertChannels";
+import { PlanCards } from "@/components/landing/PlanCards";
+import { checkedFromNow, every, list, locationsNow } from "@/components/landing/plan-copy";
+import { SIGN_IN_PROVIDERS } from "@/lib/dependency-detect";
+import { plural } from "@/lib/format";
+import { guidePath, publishedGuide } from "@/lib/guides";
 import { limits } from "@/lib/plans";
+import { productPages } from "@/lib/product-pages";
+import { HOME_DESCRIPTION, HOME_TITLE, homeStructuredData, jsonLd, publicPageMetadata } from "@/lib/public-metadata";
+import { destinations, publishedProductPaths } from "@/lib/site-navigation";
+import { stripeAlertCopy } from "@/lib/stripe-alert-copy";
 
 export const metadata: Metadata = {
   ...publicPageMetadata("/"),
-  // The category leads after the name: "Staygreen" alone ranks landscaping firms, staygreen.io
-  // included, so the title says what the product is (`HOME_TITLE`).
   title: { absolute: HOME_TITLE },
   description: HOME_DESCRIPTION,
 };
 
-// The page shows the product working in every section instead of describing it. Each section
-// changes ground (white, black, cobalt, white, tone) so it reads as its own thing at a glance.
-//
-// What it says about the product describes launch day; what it lets a visitor *do* is only
-// what this build runs (`src/lib/launch.ts`, `built`). Every number comes from the plan module.
+const free = limits.free;
+const builder = limits.builder;
+const second = destinations.scan.built ? destinations.scan : { ...destinations.pricing, label: "See pricing" };
+const setupGuide = publishedGuide("add-your-app");
+const infrastructureGuide = publishedGuide("watch-certificates-dns-and-ports");
+const infrastructurePath = infrastructureGuide && guidePath(infrastructureGuide.slug);
+const agentsGuide = publishedGuide(productPages.agents.guide);
 
-const F = limits.free;
+const catches = [
+  {
+    href: destinations.uptime.href, Icon: Globe,
+    title: "Your app says OK while its database is down",
+    detail: "Read the database result even when the website loads.",
+  },
+  {
+    href: destinations.cron.href, Icon: HeartPulse,
+    title: "Your nightly job never checked in",
+    detail: "Hear when a check-in is late or the job reports a failure.",
+  },
+  {
+    href: destinations.stripe.href, Icon: CreditCard,
+    title: "A customer paid and your app never heard",
+    detail: stripeAlertCopy,
+  },
+  {
+    href: destinations.supabase.href, Icon: Database,
+    title: "Your Supabase project stops answering",
+    detail: "Watch Auth, Storage and whether the project’s address still resolves.",
+  },
+  {
+    href: infrastructurePath, Icon: ShieldCheck,
+    title: "Your certificate quietly stopped renewing",
+    detail: "Get a warning before your certificate expires.",
+  },
+  {
+    href: infrastructurePath, Icon: Cable,
+    title: "Your WebSocket server stops taking connections",
+    detail: "Watch for refused connections and changes to your DNS records.",
+  },
+];
 
-// The hero's second button: the scan once it runs, and pricing until then.
-const second = isBuilt("scan") ? { href: "/scan", label: "Scan your app" } : { href: "/pricing", label: "See pricing" };
+function StartFree() {
+  return <Link href={destinations.start.href} className="btn btn-primary btn-lg">{destinations.start.label}</Link>;
+}
 
 export default function Landing() {
   const structuredData = homeStructuredData();
+  const freeLocations = locationsNow().filter(id => free.locations.includes(id)).length;
+  const statusPageAllowance = plural(free.statusPages, "status page");
   return (
     <ClarityCopy>
       {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />}
       <section className="wrap lp-hero" aria-labelledby="hero-h">
+        <p className="lp-kicker">For apps you build with Claude Code, Codex or Cursor</p>
         <h1 id="hero-h" className="lp-h1">
-          <span>Your app is up.</span>
+          <span>Your app is up.</span>{" "}
           <span>Is it working?</span>
         </h1>
         <div className="lp-hero-row">
           <div className="lp-hero-copy">
             <p className="lp-lead">
-              A ping only checks that your server answers. Staygreen checks what it answers, that your crons did their job, and that Stripe&rsquo;s webhooks arrived.
+              Give Staygreen your app&rsquo;s address. It proposes monitors, checks your site from {freeLocations === 2 ? "two places" : plural(freeLocations, "place")}, and alerts you when it confirms a problem. Your users get a status page you can share.
             </p>
             <div className="cluster">
-              <Link href="/sign-up" className="btn btn-primary btn-lg">Start free</Link>
+              <StartFree />
               <Link href={second.href} className="btn btn-lg">{second.label}</Link>
             </div>
-            <p className="lp-free">Free for {F.monitors} monitors, with commercial use. No card.</p>
+            <p className="lp-free">Free for {plural(free.monitors, "monitor")}, with commercial use. No card.</p>
+            {destinations.alerts.built && <AlertChannels label="Alerts on" />}
           </div>
-          <Disagree />
+          <LandingPicture id="result" />
         </div>
       </section>
 
-      <section id="checks" className="lp-sec lp-first" aria-labelledby="checks-h">
+      <section className="lp-sec lp-tone" aria-labelledby="setup-h">
         <div className="wrap">
           <div className="lp-head">
-            <h2 id="checks-h" className="lp-h2">Failures that pass a ping</h2>
-            <p className="lp-lead">Each one is a check you add in a minute, or that your coding agent adds for you. Coming soon means it isn&rsquo;t running yet, and you don&rsquo;t pay for it.</p>
+            <h2 id="setup-h" className="lp-h2">Set up in three steps</h2>
+            <p className="lp-lead">Start with the address your users visit.</p>
           </div>
-          <Catches />
-        </div>
-      </section>
-
-      <section className="lp-sec lp-black theme-dark" aria-labelledby="alert-h">
-        <div className="wrap lp-split">
-          <div className="al" role="figure" aria-label="Example alert in Telegram">
-            <div className="al-msg">
-              <div className="al-from"><strong>Staygreen</strong><span className="num">14:02</span></div>
-              <div className="al-title"><StateIcon state="down" size={20} />askone: API health is down</div>
-              <p><code className="code">GET /api/health</code> returned 200, but <code className="code">$.db.ok == true</code> got <code className="code">false</code>.</p>
-              <p className="t-meta">Failed from {secondCity}, confirmed from {firstCity}.</p>
-              <pre className="snippet wrap">{`{"db":{"ok":false,"error":"too many connections"}}`}</pre>
-              <div className="al-buttons">
-                <span className="btn">Acknowledge</span>
-                <span className="btn">Pause 1 h</span>
-                <span className="btn">Draft update</span>
-              </div>
-            </div>
-            <div className="al-msg small">
-              <div className="al-from"><strong>Staygreen</strong><span className="num">14:08</span></div>
-              <div className="al-title"><StateIcon state="up" size={20} />askone: API health recovered</div>
-              <p className="t-meta">Down for 6 minutes.</p>
-            </div>
-          </div>
-          <div className="lp-text">
-            <h2 id="alert-h" className="lp-h2">Alerts that say what broke</h2>
-            <p className="lp-lead">
-              A failed request is checked again from a second location before anyone is woken. The alert carries the request, what it got and the response, so you can start fixing from your phone.
-            </p>
-            <ul className="lp-points">
-              <li>Email, Telegram, Slack, Discord or a signed webhook</li>
-              <li>A recovery notice when it&rsquo;s fixed</li>
-              <li>On Telegram, acknowledge or pause from the message itself</li>
-            </ul>
+          <ol className="lp-steps">
+            <li>
+              <h3>Paste your app&rsquo;s address</h3>
+              <p>Give it a name you&rsquo;ll recognise.</p>
+              <SpecimenFigure id="add-app" caption="An example app name and address.">
+                <SetupSpecimen id="add-app" />
+              </SpecimenFigure>
+            </li>
+            <li>
+              <h3>Keep the monitors it proposes</h3>
+              <p>Keep checks for the website, health responses and certificate. Staygreen can also suggest checks for DNS, mail server ports and sign-in services it finds, like {list(SIGN_IN_PROVIDERS, "or")}.</p>
+              <SpecimenFigure id="suggestions" caption="Example website, certificate and health checks.">
+                <SetupSpecimen id="suggestions" />
+              </SpecimenFigure>
+            </li>
+            <li>
+              <h3>Choose where alerts go</h3>
+              <p>Pick your inbox, a chat or a signed webhook for another tool.</p>
+              {destinations.alerts.built && <AlertChannels />}
+            </li>
+          </ol>
+          {destinations.agents.built && <p className="lp-setup-agent">Or ask your <Link className="link" href={destinations.agents.href}>coding agent</Link> to set it up.</p>}
+          <div className="cluster lp-setup-actions">
+            <StartFree />
+            {setupGuide && <Link href={guidePath(setupGuide.slug)} className="btn btn-lg">Read the setup guide</Link>}
           </div>
         </div>
       </section>
 
-      <section className="lp-sec lp-cobalt" aria-labelledby="users-h">
-        <div className="wrap lp-split">
-          <div className="lp-text">
-            <h2 id="users-h" className="lp-h2">Your users see it too</h2>
-            <p className="lp-lead">
-              <strong>A status page on your own domain{!isLive("customDomains") && <> <SoonTag /></>}, in your colours.</strong> And a banner inside your app while something is wrong, so people don&rsquo;t have to go looking.{!isLive("widget") && <> <SoonTag /></>}
-            </p>
-            <p className="lp-lead">You write the update, or your agent drafts it for you to publish. Free includes {F.statusPages === 1 ? "one page" : `${F.statusPages} pages`} with HTTPS on your domain{!isLive("customDomains") && <> <SoonTag /></>}.</p>
-          </div>
-          <div className="lsp public-neutral theme-light" role="figure" aria-label="AskOne's status page and in-app banner">
-            <div className="lsp-banner">
-              <StateIcon state="degraded" size={18} />
-              <span><strong>Live voting is having problems.</strong> We&rsquo;re on it. <u>status.askone.org</u></span>
-            </div>
-            <div className="lsp-page">
-              <div className="lsp-head"><strong>AskOne status</strong><span className="t-meta">status.askone.org</span></div>
-              <div className="lsp-overall"><StateIcon state="degraded" size={20} />Partial outage</div>
-              <ul className="lsp-rows">
-                {[
-                  { n: "Website", s: "up" as const, w: "Operational" },
-                  { n: "Live Q&A rooms", s: "up" as const, w: "Operational" },
-                  { n: "Live voting", s: "down" as const, w: "Outage" },
-                  { n: "Sign-in", s: "up" as const, w: "Operational" },
-                ].map((c) => (
-                  <li key={c.n}><span>{c.n}</span><StateBadge state={c.s} label={c.w} /></li>
-                ))}
+      {destinations.alerts.built && (
+        <section className="lp-sec lp-black theme-dark" aria-labelledby="alert-h">
+          <div className="wrap lp-split lp-alert-layout">
+            <div className="lp-text">
+              <h2 id="alert-h" className="lp-h2">Alerts that say what broke</h2>
+              <p className="lp-lead">Staygreen checks a website failure again from a second location before sending an alert.</p>
+              <AlertChannels />
+              <ul className="lp-points">
+                <li>See which monitor failed and why.</li>
+                <li>Open the incident for the evidence.</li>
+                <li>Get another message when it recovers.</li>
               </ul>
-              <div className="lsp-note">
-                <strong>Identified at 14:05</strong>
-                <span>A deploy left the vote worker stopped. It&rsquo;s restarting, and votes cast meanwhile are saved.</span>
-              </div>
+              <p><Link className="link" href={destinations.alerts.href}>How alerts work</Link></p>
             </div>
+            <LandingPicture id="telegram" />
           </div>
+        </section>
+      )}
+
+      {destinations.statusPages.built && (
+        <section className="lp-sec lp-cobalt" aria-labelledby="users-h">
+          <div className="wrap lp-split">
+            <div className="lp-text">
+              <h2 id="users-h" className="lp-h2">Your users see it too</h2>
+              <p className="lp-lead">
+                <strong>A status page on your own domain, in your colours.</strong> Show published updates in a banner inside your app.
+              </p>
+              <p className="lp-lead">
+                You write the update{destinations.agents.built && ", or your agent drafts it for you to publish"}. Free includes {statusPageAllowance} with HTTPS on your domain.
+              </p>
+              <p><Link className="lp-link" href={destinations.statusPages.href}>More about status pages</Link></p>
+            </div>
+            <LandingPicture id="askone-status" />
+          </div>
+        </section>
+      )}
+
+      <section className="wrap lp-sec" aria-labelledby="checks-h">
+        <div className="lp-head">
+          <h2 id="checks-h" className="lp-h2">What a ping misses</h2>
+          <p className="lp-lead">Your homepage can still load when something your users depend on has stopped working.</p>
         </div>
+        <ul className="lp-checks" role="list">
+          {catches.map(({ href, Icon, title, detail }) => {
+            if (!href || (href !== infrastructurePath && !publishedProductPaths.some(path => path === href))) return null;
+            return (
+              <li key={title}>
+                <Link className="panel lp-check" href={href} aria-label={title}>
+                  <Icon aria-hidden="true" />
+                  <h3>{title}</h3>
+                  <p>{detail}</p>
+                  <span className="lp-check-more" aria-hidden="true">How it works <ArrowRight /></span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
-      <section className="lp-sec" aria-labelledby="agent-h">
-        <div className="wrap lp-split">
-          <div className="lp-text">
-            <h2 id="agent-h" className="lp-h2">Your coding agent can read it</h2>
-            <p className="lp-lead">
-              Staygreen has an MCP server and a REST API on every plan. Ask Claude Code or Codex what&rsquo;s broken and it gets the evidence, not a guess. It can set up monitoring for a new app from its URL.
-            </p>
-            {!isLive("agentMcp") && <SoonTag />}
+      {destinations.agents.built && (
+        <section className="wrap lp-agent-band" aria-labelledby="agent-h">
+          <div className="lp-agent">
+            <div>
+              <h2 id="agent-h">Your coding agent can set it up</h2>
+              <p>Ask Claude Code or Codex to add monitors for your app or read what went wrong when a check fails.</p>
+            </div>
+            <Link href={destinations.agents.href} className="btn btn-lg">Connect your agent</Link>
           </div>
-          <pre className="terminal lp-terminal" aria-label="Example Claude Code session">
-            <span className="you">{"> Is anything broken in askone?"}</span>{"\n\n"}
-            <span className="tool">{"  staygreen: get_incidents(app: \"askone\", state: \"open\")"}</span>{"\n\n"}
-            {`One open incident since 14:02: API health. /api/health returns 200, but $.db.ok is false from ${secondCity} and ${firstCity}. The body says "too many connections". Your pool max is 10 in lib/db.ts.\n\n`}
-            {"Raise it to 25 and draft a status update for you to publish?"}{"\n\n"}
-            <span className="you">{"> yes"}</span>{"\n\n"}
-            <span className="tool">{"  staygreen: draft_incident_update(incident: \"inc_7Qa2\", state: \"identified\", text: \"…\")"}</span>{"\n"}
-            <span className="ok">{"  Draft saved. It's not public until you publish it."}</span>
-          </pre>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className="lp-sec lp-tone" aria-labelledby="price-h">
+      <section className="lp-sec" aria-labelledby="price-h">
         <div className="wrap">
           <div className="lp-head">
             <h2 id="price-h" className="lp-h2">Free for most apps</h2>
-            <p className="lp-lead">Builder is for when you run several apps, or want checks every minute.</p>
+            <p className="lp-lead">Builder is for when you run several apps or want HTTP checks {every(builder.httpIntervalMin)}.</p>
           </div>
           <PlanCards />
-          <p className="lp-plans-foot"><Link href="/pricing" className="link">Compare everything in each plan</Link></p>
-          <Comparison />
+          <p className="lp-plans-foot"><Link href={destinations.pricing.href} className="link">Compare plans and prices</Link></p>
+        </div>
+      </section>
+
+      <section className="lp-sec lp-tone" aria-labelledby="faq-h">
+        <div className="wrap">
+          <div className="lp-head">
+            <h2 id="faq-h" className="lp-h2">Questions people ask first</h2>
+          </div>
+          <dl className="faq">
+            <div>
+              <dt>Do I need to install anything?</dt>
+              <dd>Website checks run from outside. Scheduled jobs send a check-in when they finish. The optional in-app banner uses a script.</dd>
+            </div>
+            <div>
+              <dt>Where do the checks come from?</dt>
+              <dd>From {checkedFromNow()}. Scheduled HTTP checks run {every(free.httpIntervalMin)} on Free and {every(builder.httpIntervalMin)} on Builder.</dd>
+            </div>
+            <div>
+              <dt>Will a blip wake me up?</dt>
+              <dd>HTTP failures need confirmation from a second location and recover after two passes. Scheduled jobs wait through the grace period you set and recover on the next good check-in.</dd>
+            </div>
+            <div>
+              <dt>What does Free include?</dt>
+              <dd>{plural(free.apps, "app")}, {plural(free.monitors, "monitor")}, {plural(free.heartbeats, "heartbeat")} and {statusPageAllowance} on your own domain. Commercial use is included. No card or trial period.</dd>
+            </div>
+            {destinations.stripe.built && destinations.supabase.built && (
+              <div>
+                <dt>What can Staygreen read from Stripe and Supabase?</dt>
+                <dd>Stripe needs a restricted key that reads Events and Webhook Endpoints. Supabase uses your project&rsquo;s publishable key. Saved keys are encrypted, never shown again and deleted with the monitor.</dd>
+              </div>
+            )}
+            {destinations.agents.built && (
+              <div>
+                <dt>What can my coding agent do?</dt>
+                <dd>With write access it can add monitors, pause them temporarily and draft updates for you to publish.{agentsGuide && <> See the <Link className="link" href={guidePath(agentsGuide.slug)}>connection guide</Link>.</>}</dd>
+              </div>
+            )}
+            <div>
+              <dt>How do I sign in?</dt>
+              <dd>Use Google or an email address and password with an emailed code. Clerk handles sign-in. Staygreen stores your account and workspace identifiers. See the <Link className="link" href={destinations.privacy.href}>Privacy Policy</Link>.</dd>
+            </div>
+          </dl>
+          {destinations.alerts.built && <p className="lp-credit t-meta">Slack is a trademark of Salesforce, Inc.</p>}
         </div>
       </section>
 
       <section className="wrap lp-close" aria-labelledby="close-h">
         <h2 id="close-h" className="lp-h2">Know it works, not just that it&rsquo;s up</h2>
         <div className="cluster">
-          <Link href="/sign-up" className="btn btn-primary btn-lg">Start free</Link>
+          <StartFree />
           <Link href={second.href} className="btn btn-lg">{second.label}</Link>
         </div>
       </section>

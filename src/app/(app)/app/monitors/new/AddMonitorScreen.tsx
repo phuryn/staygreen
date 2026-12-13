@@ -19,7 +19,7 @@ import { hostCount } from "@/lib/derive";
 import { describeCron } from "@/lib/cron";
 import { time } from "@/lib/format";
 import { isLive, soonNote } from "@/lib/launch";
-import { defaultName, DNS_INTERVAL_SEC, DNS_RECORDS, hostOf, isCreatable, OPS, parseMonitorDraft } from "@/lib/monitor-input";
+import { defaultName, DNS_INTERVAL_SEC, DNS_RECORDS, hostOf, isCreatable, OPS, parseMonitorDraft, stripeDeliveryDefaults } from "@/lib/monitor-input";
 import { locationIds, locations, limitsOf } from "@/lib/plans";
 import type { TestOutcome } from "@/lib/test-result";
 import { useActs, useAppSelection, useWorkspace, type Workspace } from "@/lib/workspace-store";
@@ -264,8 +264,8 @@ export function MonitorForm({ s, type, appId, appUrl, full, editing, onDone }: {
   const [serviceKey, setServiceKey] = useState("");
   const [endpoints, setEndpoints] = useState(stripe?.endpoints?.join("\n") ?? "");
   const [critical, setCritical] = useState((stripe?.critical ?? STRIPE_CRITICAL).join("\n"));
-  const [failureThreshold, setFailureThreshold] = useState(stripe?.failureThreshold ?? 3);
-  const [windowMin, setWindowMin] = useState(stripe?.windowMin ?? 30);
+  const [failureThreshold, setFailureThreshold] = useState(stripe?.failureThreshold ?? stripeDeliveryDefaults.failureThreshold);
+  const [windowMin, setWindowMin] = useState(stripe?.windowMin ?? stripeDeliveryDefaults.windowMin);
   const [pendingMin, setPendingMin] = useState(stripe?.pendingMin ?? 30);
   // The app's address as the builder typed it. A path nobody has seen answer is never filled in as
   // if it were theirs; a pasted address will propose `/api/health` only once it has answered.

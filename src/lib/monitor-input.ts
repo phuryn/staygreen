@@ -54,6 +54,12 @@ const assertion = z.object({
   value: z.string().max(500),
 });
 
+const stripeDeliveryRule = z.object({
+  failureThreshold: z.number().int().min(1).max(100).default(3),
+  windowMin: z.number().int().min(1).max(1440).default(30),
+});
+export const stripeDeliveryDefaults = stripeDeliveryRule.parse({});
+
 const draftSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("supabase"), appId, name,
     projectUrl: z.string().trim().max(100), key: z.string().trim().max(2000),
@@ -61,8 +67,7 @@ const draftSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("stripe"), appId, name, key: z.string().trim().max(220),
     endpoints: z.array(z.string().regex(/^we_[A-Za-z0-9]{1,100}$/, "Use endpoint IDs beginning we_")).min(1).max(20),
     critical: z.array(z.string().max(150).regex(/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*(?:\.\*)?$/, "Use event names, optionally ending in .*" )).max(20).default(STRIPE_CRITICAL),
-    failureThreshold: z.number().int().min(1).max(100).default(3),
-    windowMin: z.number().int().min(1).max(1440).default(30),
+    ...stripeDeliveryRule.shape,
     pendingMin: z.number().int().min(1).max(1440).default(30) }),
   z.object({
     type: z.literal("http"),

@@ -110,6 +110,21 @@ function Notes({ i, now }: { i: PublicIncident; now: number }) {
   );
 }
 
+export function StatusOverview({ view, embedded }: { view: PublicView; embedded?: boolean }) {
+  const head = headline(view);
+  const Heading = embedded ? "h2" : "h1";
+  return (
+    <section className={`sp-overall ${head.state}`} aria-live="polite">
+      <StateIcon state={head.state} size={26} />
+      <div className="sp-overall-text">
+        <Heading>{head.title}</Heading>
+        {head.detail && <p>{head.detail}</p>}
+        {view.updatedAt && <p className="t-meta">Checked <When t={view.updatedAt} now={view.now} /></p>}
+      </div>
+    </section>
+  );
+}
+
 function Uptime({ daily, days, now, name, narrow }: { daily: number[]; days: number; now: number; name: string; narrow: boolean }) {
   const shown = padDays(daily, days);
   const known = shown.filter((v) => v >= 0);
@@ -129,25 +144,14 @@ function Uptime({ daily, days, now, name, narrow }: { daily: number[]; days: num
 export function StatusPageView({ view, embedded, notice, appUrl }: { view: PublicView; embedded?: boolean; notice?: ReactNode; appUrl?: string }) {
   const [ref, narrow] = useNarrow<HTMLDivElement>();
   const { page, components: comps, incidents, now } = view;
-  const head = headline(view);
   const active = incidents.filter((i) => !i.resolvedAt);
   const past = incidents.filter((i) => i.resolvedAt);
   const days = Math.min(page.historyDays, narrow ? 30 : 90);
-  // Inside the editor's preview the dashboard owns the page's h1.
-  const Heading = embedded ? "h2" : "h1";
-
   return (
     <div ref={ref}>
       <PublicFrame page={page} embedded={embedded} appUrl={appUrl}>
         {notice}
-        <section className={`sp-overall ${head.state}`} aria-live="polite">
-          <StateIcon state={head.state} size={26} />
-          <div className="sp-overall-text">
-            <Heading>{head.title}</Heading>
-            {head.detail && <p>{head.detail}</p>}
-            {view.updatedAt && <p className="t-meta">Checked <When t={view.updatedAt} now={now} /></p>}
-          </div>
-        </section>
+        <StatusOverview view={view} embedded={embedded} />
 
         {active.map((i) => (
           <section key={i.id} className="sp-active" aria-label="Current incident">

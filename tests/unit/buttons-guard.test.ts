@@ -13,13 +13,18 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
-/** Quiet text buttons that are allowed, each with why. Every entry must still match exactly one
+/** Quiet buttons that use another naming pattern, each with why. Every entry must still match exactly one
  *  tag, so the list can't outlive the button it excuses. */
 const ALLOWED: { file: string; has: string; why: string }[] = [
   {
     file: "src/components/charts.tsx",
     has: "aria-pressed={asTable}",
     why: "Show table / Show chart: a toggle in the chart panel's own head, beside its legend",
+  },
+  {
+    file: "src/components/ThemeSwitch.tsx",
+    has: '"btn btn-icon btn-quiet theme-switch"',
+    why: "The icon takes its accessible name from the CSS-selected text, including before hydration.",
   },
 ];
 
@@ -85,7 +90,7 @@ describe("quiet buttons", () => {
     expect(icons.length).toBeGreaterThanOrEqual(6);
   });
 
-  it("are icon-only buttons with an aria-label, or an allowed in-panel toggle", () => {
+  it("have the icon-button name or a documented exception", () => {
     const wrong = all.filter((q) => !isIcon(q) && !allowedBy(q)).map((q) => `${q.file}:${q.line}: ${q.tag}`);
     expect(wrong).toEqual([]);
   });
@@ -109,7 +114,7 @@ describe("quiet buttons", () => {
 // A secondary button is a control, so its edge is the kit's control edge, `--edge`, held at 3:1 on every surface
 // and grey by `tokens-contrast.test.ts`: the method's floor for a control boundary. The kit's lighter
 // `--line-strong` read 1.41 to 1.71:1 on the rendered pages (2026-11-21), and the owner found the Google button
-// beside it washed out on his phone. The landing page's comparison tabs, outlined pills on a phone, are held the same.
+// beside it washed out on his phone.
 describe("a secondary button's edge", () => {
   /** The declarations of every rule whose whole selector is `selector`, in source order. */
   const rules = (path: string, selector: string) => {
@@ -126,11 +131,5 @@ describe("a secondary button's edge", () => {
     const hover = rules("design/kit.css", ".btn:hover").join("");
     expect(hover).toMatch(/border-color:\s*var\(--ink-3\)/);
     expect(hover).toMatch(/background:\s*var\(--sunk\)/);
-  });
-
-  it("is --edge on the landing page's comparison tabs, where a phone draws them as outlined pills", () => {
-    const drawn = rules("src/styles/landing.css", ".cx-tab").filter((body) => /border:\s*var/.test(body));
-    expect(drawn).toHaveLength(1);
-    expect(drawn[0]).toMatch(edgeLine);
   });
 });

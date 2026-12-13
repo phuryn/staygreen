@@ -1,0 +1,14 @@
+{
+  "light": {
+    "--up": "#12a150",
+    "--ink": "#0b0c0e",
+    "--ground": "#fcfcfd",
+    "--accent": "#1f2de6"
+  },
+  "dark": {
+    "--up": "#34c46e",
+    "--ink": "#f2f3f5",
+    "--ground": "#0b0c0e",
+    "--accent": "#3d5cff"
+  }
+}

@@ -1,11 +1,16 @@
 import type { Metadata, MetadataRoute } from "next";
+import { GUIDE_INDEX, guidePath, publishedGuides, type GuidePath } from "./guides";
 import { isBuilt } from "./launch";
 import { COMPANY } from "./legal";
 import { offers, productLines, type Offer } from "./plan-offer";
 import { selfHostedPlanEnabled } from "./self-hosted-plan";
 import { GITHUB_REPO, MAKER } from "./site-links";
+import { destinations, publishedProductPaths } from "./site-navigation";
 
-export const INDEXED_PATHS = ["/", "/pricing", "/scan", "/bot", "/legal/terms", "/legal/privacy"] as const;
+const publicPaths = ["/", "/pricing", "/scan", "/bot", "/legal/terms", "/legal/privacy", destinations.brand.href, ...publishedProductPaths, GUIDE_INDEX.href] as const;
+type IndexedPath = typeof publicPaths[number] | GuidePath;
+
+export const INDEXED_PATHS: readonly IndexedPath[] = [...publicPaths, ...publishedGuides().map(({ slug }) => guidePath(slug))];
 
 // The env schema requires APP_URL on a configured host. Keyless local builds still
 // need a base, and must never inherit production's indexing or image addresses.
@@ -17,9 +22,9 @@ export function isIndexableSite(appUrl = process.env.APP_URL): boolean {
   return metadataBase(appUrl).origin === "https://staygreen.io";
 }
 
-// Only the six public pages call this. The root keeps noindex so new routes,
+// Indexed public pages opt in here. The root keeps noindex so new routes,
 // member pages, token links and status surfaces retain their existing boundary.
-export function publicPageMetadata(path: typeof INDEXED_PATHS[number], appUrl = process.env.APP_URL): Metadata {
+export function publicPageMetadata(path: IndexedPath, appUrl = process.env.APP_URL): Metadata {
   const index = isIndexableSite(appUrl);
   return { alternates: { canonical: path }, robots: { index, follow: index } };
 }
@@ -30,7 +35,8 @@ export function siteRobots(appUrl = process.env.APP_URL): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: [...INDEXED_PATHS],
-      disallow: ["/app", "/api", "/mcp", "/sign-in", "/sign-up", "/alerts", "/unsubscribe"],
+      // The public Alerts page and its share image are crawlable. Confirmation links carry tokens.
+      disallow: ["/app", "/api", "/mcp", "/sign-in", "/sign-up", "/alerts/confirm/", "/unsubscribe"],
     },
     sitemap: new URL("/sitemap.xml", metadataBase(appUrl)).href,
   };

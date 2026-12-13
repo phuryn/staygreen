@@ -8,7 +8,7 @@ import { OpenOutside } from "@/components/OpenOutside";
 
 /** The in-app banner: the state's word, a published or explicitly labelled example update,
  *  the way to the status page, and a dismiss button. */
-export function BannerPreview({ state, text, href, onDismiss, example = false }: { state: "degraded" | "down"; text: string; href: string; onDismiss: () => void; example?: boolean }) {
+export function BannerPreview({ state, text, href, onDismiss, example = false }: { state: "degraded" | "down"; text: string; href?: string; onDismiss?: () => void; example?: boolean }) {
   return (
     <div className={`sg-banner ${state}`} role="status" aria-live="polite">
       <StateIcon state={state} size={18} />
@@ -18,12 +18,12 @@ export function BannerPreview({ state, text, href, onDismiss, example = false }:
         </p>
         <div className="sg-banner-meta">
           <span className="t-meta">{example ? "Example update" : "Published update"}</span>
-          <OpenOutside href={href} className="sg-banner-link">See the status page</OpenOutside>
+          {href ? <OpenOutside href={href} className="sg-banner-link">See the status page</OpenOutside> : <span className="sg-banner-link">See the status page</span>}
         </div>
       </div>
-      <button type="button" className="sg-banner-x" aria-label="Dismiss this update" onClick={onDismiss}>
+      {onDismiss && <button type="button" className="sg-banner-x" aria-label="Dismiss this update" onClick={onDismiss}>
         <X aria-hidden="true" />
-      </button>
+      </button>}
     </div>
   );
 }

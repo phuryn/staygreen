@@ -1,6 +1,11 @@
 /** Public configuration only. Credentials never belong in config or a screen's snapshot. */
 export const SERVICE_KEY = "service-key";
-export const STRIPE_CRITICAL = ["checkout.session.completed", "invoice.paid", "customer.subscription.*"];
+export const stripeCriticalEventLabels: Readonly<Record<string, string>> = {
+  "checkout.session.completed": "a completed checkout",
+  "invoice.paid": "a paid invoice",
+  "customer.subscription.*": "a subscription event",
+};
+export const STRIPE_CRITICAL = Object.keys(stripeCriticalEventLabels);
 /** SQL for a constant one-row view, named as the builder typed the read once that is a table or
  *  view name, else `staygreen_health`. An `rpc/` read names a function the builder already has. */
 export const supabaseReadSql = (read: string) => {

@@ -107,15 +107,19 @@ export function PageDomain({ page, canVerify }: { page: StatusPage; canVerify: b
 }
 
 /** The three steps on their own, from what has been checked, so every state can be rendered and read. */
-export function DomainSteps({ domain, verified, expired, checking, live, canVerify }: { domain: NonNullable<StatusPage["domain"]>; verified: boolean; expired: boolean; checking: boolean; live: boolean | null; canVerify: boolean }) {
-  const record = <dl className="pe-dns">
+export function DomainRecord({ domain, copy = true }: { domain: Pick<NonNullable<StatusPage["domain"]>, "name" | "host" | "cnameTarget">; copy?: boolean }) {
+  return <dl className="pe-dns">
     <dt>Type</dt><dd>CNAME</dd>
     <dt>Name</dt><dd className="stack-sm">
-      <span className="pe-dns-val"><code className="code wrap-anywhere">{domain.name}</code><Copy text={domain.name} label="Copy name" icon /></span>
+      <span className="pe-dns-val"><code className="code wrap-anywhere">{domain.name}</code>{copy && <Copy text={domain.name} label="Copy name" icon />}</span>
       {domain.name !== domain.host && <span className="hint">Some providers want the full name, {domain.host}.</span>}
     </dd>
-    <dt>Target</dt><dd><span className="pe-dns-val"><code className="code wrap-anywhere">{domain.cnameTarget}</code><Copy text={domain.cnameTarget} label="Copy target" icon /></span></dd>
+    <dt>Target</dt><dd><span className="pe-dns-val"><code className="code wrap-anywhere">{domain.cnameTarget}</code>{copy && <Copy text={domain.cnameTarget} label="Copy target" icon />}</span></dd>
   </dl>;
+}
+
+export function DomainSteps({ domain, verified, expired, checking, live, canVerify }: { domain: NonNullable<StatusPage["domain"]>; verified: boolean; expired: boolean; checking: boolean; live: boolean | null; canVerify: boolean }) {
+  const record = <DomainRecord domain={domain} />;
   const url = `https://${domain.host}`;
   const certStep: Step = !verified ? "next" : live ? "done" : "now";
   return <ol className="steps">
