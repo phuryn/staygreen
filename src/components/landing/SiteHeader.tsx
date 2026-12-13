@@ -2,16 +2,28 @@
 
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { destinations, hasMemberCookie, headerGroups, headerPages } from "@/lib/site-navigation";
 import { SiteLink } from "./SiteLink";
 import { SiteLogoLink } from "./SiteLogoLink";
 
+// The cookie is read as an external store: the server and hydration say signed out, the browser
+// then says what its cookie holds. A cookie change fires no event, so the read is repeated when
+// the page comes back from the back-forward cache or the tab is shown again, which is where a
+// visitor who signed in or out elsewhere returns to a page that was already drawn.
+function subscribeToMemberCookie(notify: () => void) {
+  window.addEventListener("pageshow", notify);
+  document.addEventListener("visibilitychange", notify);
+  return () => {
+    window.removeEventListener("pageshow", notify);
+    document.removeEventListener("visibilitychange", notify);
+  };
+}
+
 function AccountLinks({ primaryOnly = false }: { primaryOnly?: boolean }) {
-  const [signedIn, setSignedIn] = useState(false);
-  useEffect(() => setSignedIn(hasMemberCookie(document.cookie)), []);
+  const signedIn = useSyncExternalStore(subscribeToMemberCookie, () => hasMemberCookie(document.cookie), () => false);
 
   const { dashboard, signIn, start } = destinations;
   // Full document navigation keeps the member home in charge of sign-in and lets Clarity
@@ -150,8 +162,21 @@ export function SiteHeader() {
           </button>
         </div>
         <nav aria-label="Site" className="site-menu-nav" onClick={closeOnLink}>
-          <ul role="list">
-            {[...headerGroups.flatMap((group) => group.links), ...headerPages].map((link) => (
+          {/* Every destination in the desktop order, nothing collapsed. The groups show in the layout,
+              not only in the type: each group's links sit one spacing step in from its heading, and the
+              standalone pages sit at the headings' inset (`site.css`). A test measures both edges. */}
+          <ul role="list" className="site-menu-list">
+            {headerGroups.map((group) => (
+              <li key={group.id} className="site-menu-group">
+                <h2 className="site-menu-heading" id={`${id}-${group.id}`}>{group.label}</h2>
+                <ul role="list" aria-labelledby={`${id}-${group.id}`}>
+                  {group.links.map((link) => (
+                    <li key={link.href}><SiteLink destination={link} className="site-nav-link" current={link.href === path} /></li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+            {headerPages.map((link) => (
               <li key={link.href}><SiteLink destination={link} className="site-nav-link" current={link.href === path} /></li>
             ))}
           </ul>

@@ -40,7 +40,16 @@ dialog.site-menu { width: 100%; max-width: none; height: 100dvh; max-height: non
 .site-menu-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--head-height); border-bottom: var(--hair) solid var(--line); }
 .site-menu-nav { padding-block: var(--s-3) var(--s-5); }
 .site-menu-nav li .site-nav-link { display: flex; }
-.site-menu-nav li, .site-menu-nav .theme-switch-row { border-bottom: var(--hair) solid var(--line); }
+/* The groups show in the layout, not only in the type: a muted heading, its links one step in,
+   the standalone pages back at the headings' inset, and no line between rows. One line parts the
+   destinations from the theme switch and the account links. */
+.site-menu-heading { padding-block: var(--s-4) var(--s-1); color: var(--ink-2); font-size: var(--t-1); font-weight: var(--w-bold); line-height: var(--lh-head); }
+.site-menu-group:first-child .site-menu-heading { padding-top: var(--s-1); }
+.site-menu-group ul { padding-inline-start: var(--s-3); }
+.site-menu-group + li:not(.site-menu-group) { margin-top: var(--s-3); }
+.site-menu-nav .theme-switch-row { margin-top: var(--s-3); border-top: var(--hair) solid var(--line); }
+/* Where the reader is: an underline, not colour alone. */
+.site-menu-nav [aria-current="page"] { text-decoration: underline; text-decoration-thickness: var(--rule); text-underline-offset: 0.25em; }
 .site-menu-account { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-2); padding-top: var(--s-3); }
 
 /* The full desktop row measured 734px. Reserve a 17px scrollbar and at least

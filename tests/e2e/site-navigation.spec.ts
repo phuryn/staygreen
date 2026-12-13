@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { destinations, headerGroups, publishedProductPaths } from "../../src/lib/site-navigation";
+import { destinations, headerGroups, headerPages, publishedProductPaths } from "../../src/lib/site-navigation";
 
 const desktop = { viewport: { width: 1280, height: 900 }, isMobile: false, hasTouch: false };
 const cutoff = 768;
@@ -152,6 +152,84 @@ test.describe("desktop site navigation", () => {
       }
     }
   });
+});
+
+test("the phone menu shows the desktop groups in its layout: links indented under their heading, the standalone pages after them at the heading's inset", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await menu(page).click();
+  const links = sheet(page).getByRole("navigation", { name: "Site" });
+  // The headings the desktop row shows, and under each of them exactly that group's links, in order.
+  await expect(links.getByRole("heading", { level: 2 })).toHaveText(headerGroups.map((group) => group.label));
+  for (const group of headerGroups) {
+    const list = links.getByRole("list", { name: group.label, exact: true });
+    expect(await list.getByRole("link").evaluateAll((items) => items.map((item) => item.getAttribute("href"))))
+      .toEqual(group.links.map((link) => link.href));
+  }
+  // Pricing and Guides are the top level's own rows, after the groups as on the desktop row, in no group's list.
+  const grouped = new Set(headerGroups.flatMap((group) => group.links.map((link) => link.href)));
+  const standalone = await links.locator(":scope > ul > li > a").evaluateAll((items) => items.map((item) => item.getAttribute("href")));
+  expect(standalone).toEqual(headerPages.map((link) => link.href));
+  const rows = await links.locator(":scope > ul > li").evaluateAll((items) => items.map((item) => item.classList.contains("site-menu-group")));
+  expect(rows).toEqual([...headerGroups.map(() => true), ...headerPages.map(() => false)]);
+  // The layout carries the grouping, not only the type: each grouped link starts right of its
+  // heading, the standalone pages start at the headings' inset, and no row has a line under it.
+  const left = (locator: ReturnType<Page["locator"]>) => locator.evaluate((node) => node.getBoundingClientRect().left);
+  const headingLeft = await left(links.getByRole("heading", { level: 2 }).first());
+  for (const group of headerGroups) {
+    const heading = await left(links.getByRole("heading", { level: 2, name: group.label }));
+    for (const item of await links.getByRole("list", { name: group.label, exact: true }).getByRole("link").all()) {
+      expect(await left(item) - heading).toBeGreaterThanOrEqual(8);
+    }
+  }
+  for (const href of standalone) expect(Math.abs(await left(links.locator(`:scope > ul > li > a[href="${href}"]`)) - headingLeft)).toBeLessThan(1);
+  expect(await links.locator("li").evaluateAll((items) => items.filter((item) => getComputedStyle(item).borderBottomStyle !== "none").length)).toBe(0);
+  for (const href of standalone) expect(grouped.has(href!)).toBe(false);
+  for (const label of ["Stripe", "Supabase", "Coding agents and API"]) {
+    await expect(links.getByRole("list", { name: "Works with", exact: true }).getByRole("link", { name: label, exact: true })).toBeVisible();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("the phone menu underlines the page the reader is on, and only that one", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const target of [destinations.pricing, ...headerGroups[0].links.slice(0, 1)]) {
+    await page.goto(target.href);
+    await menu(page).click();
+    const links = sheet(page).getByRole("navigation", { name: "Site" });
+    const marked = await links.getByRole("link").evaluateAll((items) => items
+      .filter((item) => item.getAttribute("aria-current") === "page")
+      .map((item) => [item.getAttribute("href"), getComputedStyle(item).textDecorationLine]));
+    expect(marked).toEqual([[target.href, "underline"]]);
+    await sheet(page).getByRole("button", { name: "Close menu" }).click();
+  }
+});
+
+test("the phone menu offers the dashboard to a signed-in browser and follows a cookie that changes after the page drew", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await context.clearCookies();
+  await page.goto("/");
+  await menu(page).click();
+  await expect(sheet(page).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/app");
+  await expect(sheet(page).getByRole("link", { name: "Start free" })).toBeVisible();
+  // Signing in elsewhere, then coming back to this drawn page: the tab is shown again.
+  const returnToPage = () => page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.evaluate(() => { document.cookie = "__client_uat=123; Path=/"; });
+  await returnToPage();
+  await expect(sheet(page).getByRole("link", { name: "Open dashboard" })).toHaveAttribute("href", "/app");
+  await expect(sheet(page).getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  await expect(sheet(page).getByRole("link", { name: "Start free" })).toHaveCount(0);
+  await sheet(page).getByRole("button", { name: "Close menu" }).click();
+  await expect(bar(page).getByRole("link", { name: "Open dashboard" })).toBeVisible();
+  // Signing out elsewhere, then restoring this page from the back-forward cache.
+  await page.evaluate(() => { document.cookie = "__client_uat=0; Path=/"; });
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  await expect(bar(page).getByRole("link", { name: "Start free" })).toBeVisible();
+  await menu(page).click();
+  await expect(sheet(page).getByRole("link", { name: "Sign in" })).toBeVisible();
 });
 
 test("the phone menu traps focus, closes with Escape and returns focus after navigation", async ({ page }) => {
